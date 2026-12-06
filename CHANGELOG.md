@@ -5,11 +5,6 @@ per phase, `v1.0.0` at Phase 9.
 
 ## [Unreleased]
 
-### Changed
-- **README results**: new "Results (v2 re-run)" section with the v2 headline figures from a run on a
-  separate local machine; its raw output is not yet in the repo, which the section states. The v1
-  live-campaign section is kept, marked superseded. The paper is unchanged.
-
 ### Security
 - **pyasn1 0.6.4 → 0.6.5** (`uv lock --upgrade-package pyasn1`): four HIGH CVEs
   (CVE-2026-119194 … CVE-2026-119197) published after 2026-11-25 failed both the pip-audit step
