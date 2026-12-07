@@ -59,7 +59,11 @@ Fig.~\ref{fig:effects} crosses zero, but the MTTR reduction is far
 smaller than the one the mock evaluation of the same configuration produces
 (Section~\ref{sec:livemock}). Most of it is also an artifact of the simulated engineer, which
 rewarded repeated escalation (Section~\ref{sec:humanartifact}). This caveat applies to every MTTR
-comparison that follows.
+comparison that follows, and we do not treat any MTTR difference against \texttt{baseline} as evidence
+that the agents recover faster. A second caveat comes from the definition of $t_r$ for agents
+(Section~\ref{sec:problem}): the clock stops at the first allowed remediating action, correct or not.
+Among the \texttt{full} runs, the \NNFullCorrect{} that executed an accepted mitigation have a median
+MTTR of \NMttrFullCorrect{}\,s and the \NNFullIncorrect{} that did not have \NMttrFullIncorrect{}\,s.
 
 Cost is the only headline metric whose change reaches the base paper's reported 25\% reduction~\cite{kirubakaran2025governing}
 (Table~\ref{tab:effects}), but the reduction depends on the assumed provisioning gap (Section~\ref{sec:sensitivity}). Most of it
@@ -127,7 +131,14 @@ construction. Among the agent configurations (Table~\ref{tab:effects}), only \te
 \texttt{schema\_only} ($\delta=\NDeltaDecisionCorrectSchemaOnly{}$) change the metric significantly;
 \texttt{monitor\_only} and \texttt{recovery\_only} do not. Against an all-zero comparator, Cliff's
 $\delta$ equals the treatment group's success rate, so these values are also correct-mitigation
-rates in the sense of \eqref{eq:decision}: \texttt{full} executes an accepted mitigation in $\NDeltaDecisionCorrectFull{}$ of its runs.
+rates in the sense of \eqref{eq:decision}: \texttt{full} executes an accepted mitigation in
+\NDecisionCorrectCountFull{} of its \NNFull{} runs ($\NDeltaDecisionCorrectFull{}$, Wilson 95\% CI
+\NDecisionCorrectLoFull{}--\NDecisionCorrectHiFull{}~\cite{wilson1927}). The rate depends almost
+entirely on the scenario: \NDecisionScenFullSchemaDrift{} for \texttt{schema\_drift},
+\NDecisionScenFullIngressBurst{} for \texttt{ingress\_burst}, and \NDecisionScenFullResourceContention{}
+for both \texttt{resource\_contention} and \texttt{upstream\_delay}. Because every agent is told the
+type of the injected fault (Section~\ref{sec:problem}), these rates measure the choice of a mitigation
+for a known fault and not diagnosis, which a real incident would also require.
 This is the one metric on which the live system achieves something that neither the static baseline
 nor the rule-based comparator can achieve at all. It answers RQ3 only in part, however, because fewer
 than half of the full system's runs act correctly. As Section~\ref{sec:livemock} shows, the mock
@@ -200,9 +211,15 @@ takes no action, and mock \texttt{full} ends up metering the same compute as liv
 its metered compute low in three of the four scenarios. The cost difference between the two arms therefore does not cleanly measure
 what the model changes, and we do not read it that way.
 
-These results answer RQ4. The mock evaluation is not a noisier or scaled-down version of the live
-one. On recovery time and decision quality it is a categorically different and far more flattering
-experiment, and the earlier results in this section should be read with that in mind. We cannot tell
+These results answer RQ4, with one qualification about the mock itself. Our mock reads the
+injected fault type and returns the action we chose for that fault, without model latency
+(Section~\ref{sec:method}), so its perfect decision score holds by construction and its sub-second
+MTTR reflects the absence of model calls. The ratio $R_{\mathrm{MTTR}}$ therefore measures how far the
+live system falls short of an oracle-like stand-in; a mock with model-like latency or errors would
+diverge less, and we did not run one. Even so, the mock evaluation is not a noisier or scaled-down
+version of the live one. On recovery time and decision quality it is a categorically different and
+far more flattering experiment, and the earlier results in this section should be read with that in
+mind. We cannot tell
 which evaluation path produced the base paper's headline figures~\cite{kirubakaran2025governing}, because the paper does not say.
 What this campaign does show, for one system, is how much the evaluation path by itself can shift the
 result. A claim
@@ -271,7 +288,10 @@ on-call engineer than that of \texttt{full}. On cost, the reduction of \texttt{f
 static provisioning level of \NBreakEvenStaticFull{} units, the dotted line in Fig.~\ref{fig:cost}; below that level, a baseline that was
 never heavily over-provisioned removes the saving on its own. Both analyses make the point of
 Section~\ref{sec:livemock} from another angle: the headline numbers depend on modeling choices, so we
-report each number together with the condition it depends on.
+report each number together with the condition it depends on. The human break-even points are
+computed from the same MTTRs as Table~\ref{tab:main} and therefore inherit the simulator flaw of
+Section~\ref{sec:humanartifact}; for \texttt{full} and \texttt{recovery\_only} they overstate how
+fast an engineer can be before automation stops paying off.
 
 \subsection{Adversarial Containment}
 

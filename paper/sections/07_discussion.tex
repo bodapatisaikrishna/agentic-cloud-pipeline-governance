@@ -41,12 +41,16 @@ system's favor.
 \subsection{Limitations and Threats to Validity}\label{sec:limitations}
 
 \subsubsection{Threats to Validity}
-We see nine threats. \emph{Simulated human.} All comparisons with \texttt{baseline} depend on the
+We see eleven threats. \emph{Simulated human.} All comparisons with \texttt{baseline} depend on the
 log-normal on-call model. Section~\ref{sec:sensitivity} gives the break-even point; it does not argue
 that the model is right. \emph{Per-escalation human draws.} The simulator drew one delay per
 escalation and kept the fastest, so configurations that escalate repeatedly get shorter MTTRs.
 Section~\ref{sec:humanartifact} attributes most of the MTTR gain of \texttt{full} and
-\texttt{recovery\_only} to this effect. \emph{Modelled baselines.} In \texttt{rule\_based} and \texttt{autoscale},
+\texttt{recovery\_only} to this effect. \emph{Fault labels in the input.} Every agent snapshot lists the injected fault type, so decision
+correctness measures the choice of a mitigation for a known fault, not diagnosis
+(Section~\ref{sec:decision}). \emph{Unverified recovery.} For agents the MTTR clock stops at the first
+allowed remediating action, with no check that the pipeline recovered and no requirement that the
+action be an accepted one (Section~\ref{sec:problem}). \emph{Modelled baselines.} In \texttt{rule\_based} and \texttt{autoscale},
 covered faults are resolved after fixed latencies that we assumed (Section~\ref{sec:method}). Their
 lead over the agents comes from those assumptions and is not a measurement of any deployed rule engine
 or autoscaler. \emph{Synthetic workload.} Our data are a downscaled synthetic table with injected
@@ -103,7 +107,9 @@ and the component breakdown of the ledger is kept.
 
 \subsubsection{What Would Change Our Conclusion}
 The test we would most like to see is a repetition of the live-versus-mock comparison of
-Section~\ref{sec:livemock} with a different provider. A gap of the same order of magnitude would
+Section~\ref{sec:livemock} with a different provider, together with mocks that are not oracles: one
+that adds the live model's per-call latency, and one that does not see the fault type. The second
+would also show how much of the live decision quality depends on being told which fault occurred. A gap of the same order of magnitude would
 strengthen the central claim considerably; a much smaller one would point to a property of this
 particular model pairing rather than of mock evaluation as such, and we would report that result in
 the same way.

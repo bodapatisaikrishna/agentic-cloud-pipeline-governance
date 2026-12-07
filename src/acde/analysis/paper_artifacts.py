@@ -143,6 +143,29 @@ def _human_numbers(nums: Numbers, human: pd.DataFrame, params: sens.ModelParams)
             nums.add(fnum(r["predicted_min_draw"]), "humanFastestDraw", cfg)
 
 
+def _decision_numbers(nums: Numbers, prim: pd.DataFrame) -> None:
+    """Decision-quality macros: D(r) of live ``full`` per scenario, and its MTTR split by D(r)."""
+    live = prim[(prim["config"] == "full") & (prim["arm"] == "live")]
+    wide = live.pivot_table(index=["scenario", "replicate"], columns="metric", values="value")
+    if wide.empty or "decision_correct" not in wide or "mttr_s" not in wide:
+        return
+    correct, mttr = wide["decision_correct"], wide["mttr_s"]
+    k, n = int(correct.sum()), int(correct.count())
+    lo, hi = stats.wilson_ci(k, n)
+    nums.add(k, "decisionCorrectCount", "full")
+    nums.add(f"{lo:.2f}", "decisionCorrectLo", "full")
+    nums.add(f"{hi:.2f}", "decisionCorrectHi", "full")
+    for scenario, rate in correct.groupby(level="scenario").mean().items():
+        nums.add(f"{rate:.2f}", "decisionScen", "full", scenario)
+    for flag, tag in ((1.0, "correct"), (0.0, "incorrect")):
+        sel = mttr[correct == flag]
+        if len(sel):
+            nums.add(fnum(float(sel.median())), "mttrFull", tag)
+            nums.add(len(sel), "nFull", tag)
+    slow = (mttr >= v2.HUMAN_RESOLVED_MIN_S) & (correct == 1)
+    nums.add(int(slow.sum()), "humanResolvedCorrect", "full")
+
+
 def _write_and_hash(out_dir: Path, files: dict[str, str]) -> dict[str, str]:
     for name, content in files.items():
         (out_dir / name).write_text(content)
@@ -199,6 +222,7 @@ def build(
 
     human = v2.human_draw_check(prim, configs, params.human_median_s, params.human_sigma, seed=seed)
     _human_numbers(nums, human, params)
+    _decision_numbers(nums, prim)
 
     files: dict[str, str] = {
         "tab_main.tex": main_table(prim, configs),

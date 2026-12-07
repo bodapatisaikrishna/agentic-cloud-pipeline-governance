@@ -60,7 +60,10 @@ resumed independently and write to separate result directories, which rules out 
 live and mock runs. The live model is used only in arm A, which holds the agent configurations. Arm B contains the non-agent
 configurations with the model switched off; since they never call it, their results would be the
 same under live and mock. Arm C runs \texttt{full} with a deterministic mock, as the direct
-counterpart of \texttt{full} in arm A. The arms hold \NRunsArmA{}, \NRunsArmB{}, and \NRunsArmC{}
+counterpart of \texttt{full} in arm A. The mock is a hand-written rule table: it reads the injected
+fault type from the snapshot and returns, for each agent, a fixed action that the authors chose for
+that fault, with fixed token counts and no model latency. It therefore approximates an oracle for both
+decision quality and speed, not a weaker or noisier model. The arms hold \NRunsArmA{}, \NRunsArmB{}, and \NRunsArmC{}
 runs, \NRunsTotal{} altogether. Every run begins with a
 120\,s warm-up before the fault is injected and ends with a 5\,s settle. Agent runs execute a 300\,s
 control loop in between, whereas the non-agent responders resolve the fault without a loop.

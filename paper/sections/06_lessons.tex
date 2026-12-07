@@ -105,10 +105,12 @@ several delays and kept the shortest.
 \input{generated/tab_human_check.tex}
 \end{table}
 
-Table~\ref{tab:humancheck} shows the effect. We count a run as human-resolved when its MTTR is at
-least \NHumanResolvedMin{}\,s; the chance that even the fastest of \NHumanEscalationsMax{} draws
-falls below that is about \NHumanFastBelowMinProb{}. The human resolved \NHumanResolvedFull{} of the
+Table~\ref{tab:humancheck} shows the effect. The committed per-run data do not record which actor
+closed a fault, so we count a run as human-resolved when its MTTR is at least \NHumanResolvedMin{}\,s; the chance that even the fastest of \NHumanEscalationsMax{} draws
+falls below that is about \NHumanFastBelowMinProb{}. By this rule the human resolved \NHumanResolvedFull{} of the
 \NNFull{} \texttt{full} runs, and those runs escalated a median of \NHumanEscalationsFull{} times.
+The rule is a proxy: \NHumanResolvedCorrectFull{} of these runs also executed an accepted mitigation,
+and some of them may have been closed by a late agent action rather than by the human.
 Their median MTTR, \NHumanMttrFull{}\,s, is much closer to the \NHumanFastestDrawFull{}\,s expected
 from the fastest of \NHumanEscalationsFull{} draws than to the \NHumanFastestDrawBaseline{}\,s of a
 single draw. \texttt{recovery\_only} shows the same pattern (\NHumanMttrRecoveryOnly{}\,s), whereas

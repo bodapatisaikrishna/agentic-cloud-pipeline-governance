@@ -36,7 +36,8 @@ We implement the system and ask five research questions.
   \item[\textbf{RQ1:}] With a real model in the loop, does the full agent system outperform static
     orchestration on recovery time, cost, and manual interventions?
   \item[\textbf{RQ2:}] Does it outperform cheap non-LLM automation, or only a slow human?
-  \item[\textbf{RQ3:}] Does it act correctly, and not merely quickly?
+  \item[\textbf{RQ3:}] Given the type of the injected fault, does it choose an accepted mitigation,
+    and not merely act quickly?
   \item[\textbf{RQ4:}] Do the answers to RQ1--RQ3 change when the model is replaced by a
     deterministic mock?
   \item[\textbf{RQ5:}] Does the policy gate contain adversarial proposals when judged against an
@@ -46,9 +47,10 @@ We implement the system and ask five research questions.
 RQ4 has the largest consequences. We ran the same \texttt{full} configuration under a deterministic
 mock and under a real, remote model. The two runs disagree by roughly three orders of magnitude on
 recovery time, and they also disagree on whether the executed mitigation was correct
-(Section~\ref{sec:livemock}). The mock run is not wrong in any ordinary sense. It measures a faster
-and more forgiving experiment faithfully, but a governance claim drawn from that experiment does not
-transfer to the system an operator actually runs. The same caution applies to the other results in
+(Section~\ref{sec:livemock}). Our mock is a rule table that maps each injected fault type to an
+accepted mitigation without model latency, so the size of the gap is specific to it: it marks how far
+the live system falls short of an oracle-like stand-in, not how far every mock would diverge. A
+governance claim drawn from such a mock does not transfer to the system an operator actually runs. The same caution applies to the other results in
 this paper: an evaluation that relies on the mock's near-zero latency, or on a cost model that assumes
 away the provisioning gap, reports gains that a live deployment does not deliver.
 
@@ -61,8 +63,8 @@ We count a contribution only if this campaign both implements and measures it. F
   \item \textbf{Explicit non-LLM baselines and a decision-quality metric.} A rule-based responder and
     a threshold autoscaler, each modelled with a fixed remediation latency, run through the same
     campaign and show whether the agent system beats cheap automation as well as static
-    orchestration. A correct-mitigation metric~\eqref{eq:decision} shows whether the system acts
-    correctly, not only quickly (Section~\ref{sec:results}).
+    orchestration. A correct-mitigation metric~\eqref{eq:decision} shows whether the system, told
+    which fault occurred, chooses an accepted mitigation (Section~\ref{sec:results}).
   \item \textbf{An adversarial evaluation against an independent oracle.} A generated corpus is graded
     by a specification written separately from the policy code under test, so the containment rate
     does not rest on the policy grading itself (Sections~\ref{sec:results} and~\ref{sec:l6}).

@@ -12,7 +12,9 @@ decides each proposal from a context $c = (m, B, n, \kappa, v)$ that the system 
 agent's influence. In $c$, $m$ is the projected marginal cost of the action and $B$ the budget that
 remains, $n$ counts the actions the proposing agent has recorded over the past ten minutes, $\kappa$
 is the schema-compatibility class, and $v$ is set when a prior version exists. The gate
-returns \textsc{allow}, \textsc{deny}, \textsc{escalate}, or \textsc{allow-and-notify}.
+returns \textsc{allow}, \textsc{deny}, \textsc{escalate}, or \textsc{allow-and-notify}. The snapshot
+$s_k$ also lists every open fault together with its injected type, so an agent is told \emph{which}
+fault occurred; it must choose a mitigation but does not have to diagnose the fault.
 
 \subsection{Gate Semantics}
 The gate applies the rate limit of \eqref{eq:rate} before any agent-specific policy and fails
@@ -48,7 +50,12 @@ allocation, \texttt{autoscale}, \texttt{optimization\_only}, and \texttt{full}, 
 units, and the others hold a static $u_\pi = 8$. Non-agent configurations never execute an agent
 mitigation, so $D(r)$ in \eqref{eq:decision} is $0$ for them by construction.
 
-Like the base paper~\cite{kirubakaran2025governing}, \eqref{eq:mttr} measures recovery from detection. In the non-agent
+For an agent configuration, $t_r$ is the moment at which the gate allows and the executor runs a
+remediating action of the recovery agent, a scaling action of the optimization agent on a load
+fault, or a containment or mapping action of the schema agent on schema drift. The harness does not check afterwards that the data plane has recovered, and the action need
+not be an accepted one under~\eqref{eq:decision}; for agents,~\eqref{eq:mttr} therefore measures the
+time to the first allowed remediating action rather than a verified recovery. Like the base
+paper~\cite{kirubakaran2025governing}, \eqref{eq:mttr} measures recovery from detection. In the non-agent
 configurations a fixed monitor stamps detection at injection, $t_d = t_f$, so their MTTR also covers
 the detection interval. In an agent configuration the clock starts only when the monitoring agent
 flags the fault, which can be up to one tick plus one model call after injection. Manual
