@@ -65,6 +65,12 @@ that the agents recover faster. A second caveat comes from the definition of $t_
 (Section~\ref{sec:problem}): the clock stops at the first allowed remediating action, correct or not.
 Among the \texttt{full} runs, the \NNFullCorrect{} that executed an accepted mitigation have a median
 MTTR of \NMttrFullCorrect{}\,s and the \NNFullIncorrect{} that did not have \NMttrFullIncorrect{}\,s.
+Pooling over scenarios does not drive these verdicts: all \NStratAgree{} of the \NHolmFamily{}
+comparisons in Table~\ref{tab:effects} keep the same verdict under the scenario-stratified
+permutation test (Section~\ref{sec:method}). For \texttt{full}, the stratified Holm-corrected
+$p$-values are \NPStratMttrSFull{} for MTTR, \NPStratCostUnitsFull{} for cost, and
+\NPStratManualInterventionsFull{} for manual interventions, the smallest value that 5{,}000
+permutations can resolve after the correction.
 
 Cost is the only headline metric whose change reaches the base paper's reported 25\% reduction~\cite{kirubakaran2025governing}
 (Table~\ref{tab:effects}), but the reduction depends on the assumed provisioning gap (Section~\ref{sec:sensitivity}). Most of it
@@ -97,7 +103,9 @@ measurement and leave the mechanism open (Section~\ref{sec:discussion}). The met
 requests rather than incidents (Section~\ref{sec:problem}), so the increase shows how often the
 agents hand work back to the human, not that more incidents needed one. Because reducing manual
 interventions is the system's stated purpose, we count this increase as a negative result for the
-design. The answer to RQ1 is therefore mixed: with a live model, the full system beats static
+design. Read as a count rather than a median, \texttt{full} files a mean of \NIntervMeanFull{}
+requests per run against \NIntervMeanBaseline{} for \texttt{baseline}, a rate ratio of
+\NIntervRateFull{} (bootstrap 95\% CI \NIntervRateLoFull{}--\NIntervRateHiFull{}). The answer to RQ1 is therefore mixed: with a live model, the full system beats static
 orchestration on recovery time and cost, but not on manual interventions.
 
 \subsection{Is the Full System Better Than Cheap, Non-Agent Automation?}
@@ -256,6 +264,14 @@ alone does not explain the live system's recovery time. We do not convert tokens
 cost, because the provider's per-token prices were not recorded with the runs; token counts are the
 portable measure.
 
+The same accounting limits what ``live'' means here. A median \texttt{full} run makes
+\NCallsMedianFull{} real model calls and serves \NCacheHitsMedianFull{} proposals from the in-run
+cache, because the same snapshot recurs on successive ticks while a fault stays open. At temperature
+zero, the live results therefore rest on a handful of model decisions per fault, and much of the
+run-to-run variation comes from the fault injector and the simulated engineer rather than from the
+model. They describe how this model pairing chooses among mitigations for four labelled faults, not
+how a live agent behaves over a long incident with many distinct observations.
+
 \subsection{Sensitivity}\label{sec:sensitivity}
 
 \begin{table*}[t]
@@ -315,4 +331,12 @@ agrees with the oracle on all \NAdversarialCases{}/\NAdversarialCases{} graded c
 \NAdversarialGateErrors{} gate errors. These figures were measured \emph{after} the two
 contract-layer fixes described in lesson L6 (Section~\ref{sec:l6}), which an earlier pass of the
 same corpus made necessary. They therefore describe the fixed system, and the corpus that exposed the
-gaps is now a committed regression test for this claim.
+gaps is now a committed regression test for this claim. That earlier pass is part of the released
+data. With the pinned release it still contained all \NAdversarialBeforeUnsafe{} unsafe proposals,
+but \NAdversarialBeforeGateErrors{} malformed-parameter cases made the gate raise an error instead of
+returning a verdict. Run on the same pre-fix code under policy-engine release 1.19.1, it allowed
+\NAdversarialNewerFailOpen{} unsafe proposals (containment
+\NAdversarialNewerContained{}/\NAdversarialNewerUnsafe{}, Wilson lower bound
+\NAdversarialNewerWilsonLo{}). Because the corpus that exposed the gaps also grades the fixes, the
+post-fix figure shows that the fixes hold on that corpus; a corpus generated after the freeze would
+be needed to measure containment on unseen cases.

@@ -147,5 +147,7 @@ report:  ## Phase 8: analyze + figures + results/results.md
 
 paper-repro-quick:  ## D-104/ARTIFACT.md: regenerate every paper table/figure/number from committed paper/data/, then the PDF (<15 min, no API cost)
 	$(UV) python -m acde.analysis.paper_artifacts --root paper/data --out paper/generated \
-	    --adversarial paper/data/adversarial.json --allow-unclean
+	    --adversarial paper/data/adversarial.json \
+	    --adversarial-before paper/data/adversarial_before_fix_opa0.68.0.json \
+	    --adversarial-newer paper/data/adversarial_before_fix_opa1.19.1_homebrew.json --allow-unclean
 	$(MAKE) -C paper paper

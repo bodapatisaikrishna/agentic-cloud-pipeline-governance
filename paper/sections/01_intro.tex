@@ -86,7 +86,10 @@ the running system.
 The architecture itself is taken from the base paper~\cite{kirubakaran2025governing}; the three
 planes, the four bounded agents, the policy gate and the observe--reason--propose loop were
 implemented as described there, and this paper proposes no new agent design, policy language or
-statistical method. What we add is evidence about that design, an account of how the evidence was
+statistical method. The pattern it uses, an LLM agent that emits a typed action which a policy
+engine decides before execution, is shared by ActGov~\cite{zhang2026actgov} and by the enterprise
+data-engineering agent of~\cite{zheng2026separating} (Section~\ref{sec:related}), so our questions
+apply to that class of design and not only to the base paper. What we add is evidence about that design, an account of how the evidence was
 collected, and a set of defects that only came to light when the system was checked against its own
 stated guarantees rather than against a test suite written under the same assumptions as the code.
 Because we re-implemented the design ourselves, these results do not depend on the original authors'

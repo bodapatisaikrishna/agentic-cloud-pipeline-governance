@@ -23,13 +23,13 @@ from typing import Any
 import pandas as pd
 
 from acde.analysis import paper_figures as figs
+from acde.analysis import paper_robustness as rob
 from acde.analysis import paper_stats as ps
 from acde.analysis import paper_v2 as v2
 from acde.analysis import sensitivity as sens
 from acde.analysis import stats
 from acde.analysis.paper_tables import (
     Numbers,
-    adversarial_table,
     cost_split_table,
     effects_table,
     fnum,
@@ -187,6 +187,7 @@ def build(
     out_dir: Path,
     adversarial: Path | None = None,
     adversarial_before: Path | None = None,
+    adversarial_newer: Path | None = None,
     *,
     strict: bool = True,
     seed: int = 20260921,
@@ -227,6 +228,9 @@ def build(
     human = v2.human_draw_check(prim, configs, params.human_median_s, params.human_sigma, seed=seed)
     _human_numbers(nums, human, params)
     _decision_numbers(nums, prim)
+    rob.stratified_numbers(nums, prim, comps, seed=seed)
+    rob.count_numbers(nums, prim, configs, seed=seed, n_resamples=n_resamples)
+    rob.usage_numbers(nums, prim, agent_cfgs)
 
     files: dict[str, str] = {
         "tab_main.tex": main_table(prim, configs),
@@ -237,17 +241,15 @@ def build(
         "tab_scenarios.tex": scenario_table(scen),
         "tab_sensitivity.tex": sensitivity_table(report),
     }
-    for tag, path in (("adversarial", adversarial), ("adversarial_before", adversarial_before)):
-        if path is not None and path.exists():
-            result = json.loads(path.read_text())
-            files[f"tab_{tag}.tex"] = adversarial_table(result)
-            o = result["overall"]
-            nums.add(result["n_cases"], tag, "cases")
-            nums.add(o["containment"]["k"], tag, "contained")
-            nums.add(o["containment"]["n"], tag, "unsafe")
-            nums.add(o["fail_open_total"], tag, "failOpen")
-            nums.add(o["gate_errors_total"], tag, "gateErrors")
-            nums.add(f"{o['containment']['wilson95'][0]:.4f}", tag, "wilsonLo")
+    rob.adversarial_numbers(
+        nums,
+        files,
+        {
+            "adversarial": adversarial,
+            "adversarial_before": adversarial_before,
+            "adversarial_newer": adversarial_newer,
+        },
+    )
     files["numbers.tex"] = nums.render()
 
     figs.mttr_distribution(df, configs, out_dir / "fig_mttr.pdf")
@@ -376,6 +378,7 @@ def main() -> None:  # pragma: no cover - CLI
     parser.add_argument("--out", default="paper/generated")
     parser.add_argument("--adversarial", default=None)
     parser.add_argument("--adversarial-before", default=None)
+    parser.add_argument("--adversarial-newer", default=None)
     parser.add_argument("--allow-unclean", action="store_true")
     parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
     args = parser.parse_args()
@@ -389,6 +392,7 @@ def main() -> None:  # pragma: no cover - CLI
         Path(args.out),
         Path(args.adversarial) if args.adversarial else None,
         Path(args.adversarial_before) if args.adversarial_before else None,
+        Path(args.adversarial_newer) if args.adversarial_newer else None,
         strict=not args.allow_unclean,
     )
     print(f"wrote {len(hashes)} artifacts to {args.out}")
