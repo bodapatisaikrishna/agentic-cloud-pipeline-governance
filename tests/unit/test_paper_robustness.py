@@ -95,3 +95,20 @@ def test_adversarial_numbers_skip_missing_and_read_present(tmp_path):
     assert nums.defs["NAdversarialNewerGateErrors"] == "2"
     assert nums.defs["NAdversarialNewerWilsonLo"] == "0.3755"
     assert nums.defs["NAdversarialNewerContractCases"] == "3"
+
+
+def test_cost_split_numbers():
+    from acde.analysis import sensitivity as sens
+
+    prim = pd.DataFrame(
+        _rows("baseline", "cost_units", [130.0, 140.0] * 10)
+        + _rows("full", "cost_units", [50.0, 60.0] * 10)
+    )
+    params = sens.ModelParams()
+    nums = Numbers()
+    rob.cost_split_numbers(nums, prim, ["baseline", "full", "rule_based"], params)
+    assert nums.defs["NCostProvisioningBaseline"] == "120"
+    assert nums.defs["NCostMeteredMedianBaseline"] == "15.0"
+    assert nums.defs["NCostProvisioningFull"] == "45.0"
+    assert nums.defs["NCostMeteredMedianFull"] == "10.0"
+    assert "NCostProvisioningRuleBased" not in nums.defs

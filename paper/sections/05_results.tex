@@ -75,7 +75,10 @@ permutations can resolve after the correction.
 Cost is the only headline metric whose change reaches the base paper's reported 25\% reduction~\cite{kirubakaran2025governing}
 (Table~\ref{tab:effects}), but the reduction depends on the assumed provisioning gap (Section~\ref{sec:sensitivity}). Most of it
 comes from the provisioning term of \eqref{eq:cost}, which is an assumption, rather than from
-metered compute. The pooled figure also hides two features of the cost data. First, the saving
+metered compute. Split into its two terms, the median metered cost is \NCostMeteredMedianFull{}
+units for \texttt{full} and \NCostMeteredMedianBaseline{} for \texttt{baseline}, whereas the assumed
+provisioning term is \NCostProvisioningFull{} against \NCostProvisioningBaseline{} units; the two
+metered terms also cover different time windows (Section~\ref{sec:limitations}). The pooled figure also hides two features of the cost data. First, the saving
 depends on the scenario: the median cost of \texttt{full} is below that of \texttt{baseline} in three
 scenarios but above it in \texttt{ingress\_burst} (\NCostScenFullIngressBurst{} against
 \NCostScenBaselineIngressBurst{} units). Second, agent configurations that do not right-size cost far

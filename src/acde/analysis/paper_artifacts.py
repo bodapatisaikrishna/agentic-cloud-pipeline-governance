@@ -231,6 +231,7 @@ def build(
     rob.stratified_numbers(nums, prim, comps, seed=seed)
     rob.count_numbers(nums, prim, configs, seed=seed, n_resamples=n_resamples)
     rob.usage_numbers(nums, prim, agent_cfgs)
+    rob.cost_split_numbers(nums, prim, configs, params)
 
     files: dict[str, str] = {
         "tab_main.tex": main_table(prim, configs),

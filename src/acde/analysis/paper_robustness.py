@@ -23,6 +23,7 @@ import pandas as pd
 
 from acde.analysis import paper_stats as ps
 from acde.analysis import paper_v2 as v2
+from acde.analysis import sensitivity as sens
 from acde.analysis import stats
 from acde.analysis.paper_tables import Numbers, adversarial_table, fnum, fp
 
@@ -125,3 +126,14 @@ def usage_numbers(nums: Numbers, prim: pd.DataFrame, configs: Sequence[str]) -> 
             vals = ps._values(prim, cfg, metric)
             if vals:
                 nums.add(fnum(stats.median(vals)), key, cfg)
+
+
+def cost_split_numbers(
+    nums: Numbers, prim: pd.DataFrame, configs: Sequence[str], params: sens.ModelParams
+) -> None:
+    """The recorded cost split into its metered median and its assumed provisioning term."""
+    for cfg in configs:
+        metered = sens.measured_cost(prim, cfg, params)
+        if metered:
+            nums.add(fnum(stats.median(metered)), "costMeteredMedian", cfg)
+            nums.add(fnum(params.provisioning(cfg)), "costProvisioning", cfg)

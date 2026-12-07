@@ -5,6 +5,14 @@ per phase, `v1.0.0` at Phase 9.
 
 ## [Unreleased]
 
+### Paper (reviewer points closed without new runs)
+- Scenario-stratified permutation tests for all 28 comparisons (all verdicts hold), manual
+  interventions as mean requests and a rate ratio, cost split into metered and provisioning terms,
+  calls and cache hits per run, endpoint/dates/prompt location, pre-fix adversarial results
+  (OPA 0.68.0 and 1.19.1), and the design-class framing. New module
+  `acde.analysis.paper_robustness` with unit tests; `paper-repro-quick` passes both pre-fix corpus
+  files.
+
 ### Paper
 - Reviewer minor points m1–m3, m5–m17, m19: abstract wording, IEEE keywords, freshness and
   manual-intervention definitions, control-tick and storage notes, Holm family size, provenance
