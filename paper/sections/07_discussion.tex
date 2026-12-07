@@ -41,7 +41,10 @@ system's favor.
 \subsection{Limitations and Threats to Validity}\label{sec:limitations}
 
 \subsubsection{Threats to Validity}
-We see eleven threats. \emph{Simulated human.} All comparisons with \texttt{baseline} depend on the
+We see eleven threats. Four of them (fault labels in the input, unverified recovery, the
+detection clock, and per-escalation human draws) favor the agents, and one (modelled baselines)
+favors the non-agent comparators; Section~\ref{sec:rationale} explains why the first group leaves
+the paper's negative findings conservative. \emph{Simulated human.} All comparisons with \texttt{baseline} depend on the
 log-normal on-call model. Section~\ref{sec:sensitivity} gives the break-even point; it does not argue
 that the model is right. \emph{Per-escalation human draws.} The simulator drew one delay per
 escalation and kept the fastest, so configurations that escalate repeatedly get shorter MTTRs.

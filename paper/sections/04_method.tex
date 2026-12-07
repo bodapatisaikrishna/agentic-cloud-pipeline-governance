@@ -68,6 +68,41 @@ runs, \NRunsTotal{} altogether. Every run begins with a
 120\,s warm-up before the fault is injected and ends with a 5\,s settle. Agent runs execute a 300\,s
 control loop in between, whereas the non-agent responders resolve the fault without a loop.
 
+\subsection{Design Rationale and Direction of Bias}\label{sec:rationale}
+Four choices in the measurement simplify the evaluation, and each is open to objection. We made them
+deliberately, and we state here which way each one pushes the results.
+
+\emph{Fault labels.} The snapshot gives every agent the injected fault type
+(Section~\ref{sec:problem}). In our implementation the monitoring agent detects an anomaly and the
+other agents act on it (Section~\ref{sec:system}); filling that anomaly with the injected type
+models a perfect detector. This isolates the choice of a mitigation, which is what
+\eqref{eq:decision} scores, and it makes the measured decision quality an upper bound on what the
+same model achieves when it must also diagnose the fault.
+
+\emph{First allowed action.} For agents the recovery clock stops when the gate allows and the
+executor runs a remediating action, without a check that the pipeline has recovered
+(Section~\ref{sec:problem}). A verified-recovery clock could only stop later, so the agent MTTRs we
+report are lower bounds.
+
+\emph{Detection clock.} Agent configurations start the clock when the monitoring agent flags the
+fault, and non-agent configurations at injection. The agents' figures therefore omit a detection
+interval that the others include.
+
+\emph{Oracle-like mock.} The mock of arm C is the model the project's own unit and integration tests
+run against, and it was written to drive every scenario down its intended path. We kept it unchanged
+because RQ4 asks what an evaluation reports when it runs on such a path, not how a weaker model
+would perform. The live--mock gap it yields is accordingly an upper bound on what a mock can hide.
+
+The first three choices, and the simulator flaw of Section~\ref{sec:humanartifact}, all favor the
+agents. The findings that go against the design (that the agents raise manual interventions, choose
+an accepted mitigation in fewer than half of their runs, and fall far short of the mock on speed and
+correctness) are therefore conservative: correcting these choices can only strengthen them. Two
+results need a different reading. The MTTR reduction against \texttt{baseline} is biased upward,
+and Section~\ref{sec:results} does not treat it as an agent effect. The comparison with the two
+non-agent responders (RQ2) is conditional on the remediation latencies we assumed for them
+(Section~\ref{sec:method}), so we claim only that the agents recover more slowly than a responder
+that acts within those latencies.
+
 \subsection{Live Model and Accounting}
 The live arm calls a remote language model at temperature zero through an OpenAI-compatible endpoint.
 The reasoning agents share one model, and monitoring uses a smaller, faster one. Model identifiers
