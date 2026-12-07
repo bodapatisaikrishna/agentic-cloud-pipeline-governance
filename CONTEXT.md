@@ -36,7 +36,7 @@ arXiv:2512.23737, *"Governing Cloud Data Pipelines with Agentic AI"* (Kirubakara
 
 ## 3. The paper (main active work)
 
-**Title:** *A Policy-Bounded Agentic Framework for Autonomous Governance of Cloud Data Pipelines*
+**Title:** *Mock Versus Live: An Independent Evaluation of a Policy-Gated Multi-Agent Design for Cloud Data-Pipeline Governance*
 
 **Central thesis:** the same system run through the same code path produces very different results
 under a deterministic **mock** LLM than under a **live** LLM. A mock evaluation therefore cannot
@@ -70,7 +70,7 @@ broken references:
 ```bash
 pdftotext paper/build/main.pdf - | grep -c "??"
 ```
-The result must be `0`. The PDF is currently 17 pages.
+The result must be `0`. The PDF is currently 19 pages.
 
 ### Headline results (all live unless noted; source: generated macros)
 | Item | Value |
