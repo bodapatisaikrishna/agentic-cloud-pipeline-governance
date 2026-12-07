@@ -25,7 +25,8 @@ reconstructed from that schema rather than logged separately. The same layer tra
 maintains the cost ledger behind the cost model of Eq.~\eqref{eq:cost}.
 
 \subsection{Layers 3 and 6: Agents and Orchestration}
-All four agents run the same loop. Each one \emph{observes} a telemetry snapshot, \emph{reasons}
+All four agents run the same loop, traced by the numbered markers in
+Fig.~\ref{fig:arch}. Each one \emph{observes} a telemetry snapshot, \emph{reasons}
 about it with a live or mock language model, \emph{proposes} an action, and \emph{acts} only through
 the gate. The monitoring agent is the
 detector and is enabled in every agent configuration, so recovery time remains measurable in every

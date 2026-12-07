@@ -97,7 +97,7 @@ orchestration on recovery time and cost, but not on manual interventions.
 
 The \texttt{rule\_based} and \texttt{autoscale} configurations call no model, yet both beat every
 agent configuration on MTTR, including \texttt{full} (Tables~\ref{tab:main}
-and~\ref{tab:effects}). This ordering is largely a consequence of the
+and~\ref{tab:effects}, Fig.~\ref{fig:mttr}). This ordering is largely a consequence of the
 remediation latencies assumed in Section~\ref{sec:method}: a covered fault is resolved after a fixed
 30\,s or 20\,s, so the comparators indicate what an idealized non-LLM responder could achieve and say
 little about the speed of a deployed one. \texttt{rule\_based} reaches \NMttrRuleBasedMedian{}\,s
@@ -181,14 +181,15 @@ In Table~\ref{tab:live_mock} and Fig.~\ref{fig:live_mock}, \texttt{full} is comp
 conditions that differ only in the model, the live model of arm A and the deterministic mock of arm C.
 With the live model the median MTTR is \NLiveVsMockMttrSLive{}\,s, against \NLiveVsMockMttrSMock{}\,s
 under the mock, which gives a divergence ratio $R_{\mathrm{MTTR}}=\NLiveVsMockMttrSRatio{}$
-(Eq.~\eqref{eq:ratio}). The median decision-correct score rises from \NLiveVsMockDecisionCorrectLive{}
+(Eq.~\eqref{eq:ratio}, Fig.~\ref{fig:live_mock}). The median decision-correct score rises from \NLiveVsMockDecisionCorrectLive{}
 to \NLiveVsMockDecisionCorrectMock{} when the mock replaces the model (the live correct-mitigation rate
 being \NDeltaDecisionCorrectFull{}), and under the mock manual interventions fall from
 \NLiveVsMockManualInterventionsLive{} to \NLiveVsMockManualInterventionsMock{} and freshness from
 \NLiveVsMockFreshnessSLive{}\,s to \NLiveVsMockFreshnessSMock{}\,s.
 
 For cost the direction is reversed: the live arm is cheaper than the mock arm
-(\NLiveVsMockCostUnitsLive{} vs.\ \NLiveVsMockCostUnitsMock{} units, Table~\ref{tab:live_mock}), and
+(\NLiveVsMockCostUnitsLive{} vs.\ \NLiveVsMockCostUnitsMock{} units, Table~\ref{tab:live_mock},
+Fig.~\ref{fig:live_mock}), and
 the mock is even more expensive than \texttt{baseline}. In our view the harness, rather than the
 model, accounts for most of this gap. Two global settings (the Airflow pool size and the
 streaming-worker target) were never reset between runs, so each run inherited whatever state the
@@ -265,9 +266,9 @@ Table~\ref{tab:sensitivity} and Figs.~\ref{fig:human_sensitivity} and~\ref{fig:c
 closed-form sensitivity analyses of Section~\ref{sec:method}. \texttt{full} continues to beat the
 simulated human down to a median human latency of \NBreakEvenHumanFull{}\,s, well below the assumed
 \NHumanMedian{}\,s but far above the \NBreakEvenHumanRuleBased{}\,s break-even of
-\texttt{rule\_based}. The rule-based responder's speed advantage therefore survives a much faster
+\texttt{rule\_based} (Fig.~\ref{fig:human_sensitivity}). The rule-based responder's speed advantage therefore survives a much faster
 on-call engineer than that of \texttt{full}. On cost, the reduction of \texttt{full} holds down to a
-static provisioning level of \NBreakEvenStaticFull{} units; below that level, a baseline that was
+static provisioning level of \NBreakEvenStaticFull{} units, the dotted line in Fig.~\ref{fig:cost}; below that level, a baseline that was
 never heavily over-provisioned removes the saving on its own. Both analyses make the point of
 Section~\ref{sec:livemock} from another angle: the headline numbers depend on modeling choices, so we
 report each number together with the condition it depends on.
