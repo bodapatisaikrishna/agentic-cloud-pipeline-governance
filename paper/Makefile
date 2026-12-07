@@ -3,5 +3,6 @@
 paper:
 	mkdir -p build
 	tectonic -X compile main.tex --outdir build
+	tectonic -X compile supplementary.tex --outdir build
 clean:
 	rm -rf build

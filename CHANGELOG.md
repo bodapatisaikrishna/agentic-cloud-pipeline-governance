@@ -12,6 +12,8 @@ per phase, `v1.0.0` at Phase 9.
   verified references (base-paper pages; Romano et al. venue from the original; AIOpsLab → MLSys 2025;
   Rystrøm et al. → IASEAI 2026; OPA docs v0.68.0). New generated macros: `relpctAbs*`,
   `holmFamily`, `Interv*MedianShort`.
+- Lessons L1–L5 moved to `paper/supplementary.tex` (Supplementary Material, built by `make -C paper
+  paper`); Section VII keeps a one-paragraph summary and L6–L8 in full (reviewer m18).
 
 ### Security
 - **pyasn1 0.6.4 → 0.6.5** (`uv lock --upgrade-package pyasn1`): four HIGH CVEs

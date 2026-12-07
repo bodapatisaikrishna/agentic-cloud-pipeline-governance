@@ -61,7 +61,7 @@ unreachable the proposal is escalated, so nothing is ever allowed by default.
 An intent row is written and committed before the executor starts and is updated with the outcome
 once the action has finished, so a process that crashes halfway through leaves a durable
 \texttt{executing} row behind instead of no record at all. This write-ahead ordering was not part
-of the original design and was added later (lesson L2, Section~\ref{sec:l2}). Side effects are
+of the original design and was added later (lesson L2, supplementary material). Side effects are
 produced by handlers that a dispatcher selects by action type; against Airflow these trigger DAG
 runs, clear tasks or patch pool slots, and against PostgreSQL they carry out rollbacks, quarantines,
 schema mappings and desired-state updates.

@@ -3,57 +3,16 @@
 The central finding of Section~\ref{sec:livemock} has a less statistical counterpart. The system had
 several defects that its own test suite could not see, for the same reason that the mock evaluation
 flatters the headline numbers: the path the tests exercised was not the path production takes. Each
-lesson below was found through an audit or an experiment rather than through a failing test, and each
-is documented in the accompanying artifact.
+lesson was found through an audit or an experiment rather than through a failing test, and each is
+documented in the accompanying artifact.
 
-\subsection{L1: The Shared Resource Nobody Declared Concurrency-Unsafe}\label{sec:l1}
-Although the base design describes execution as deterministic and auditable~\cite{kirubakaran2025governing}, our code for creating a
-versioned partition read the current maximum version and then dropped, created and registered a
-table in separate statements with no lock held, so that two callers working on the same partition at
-once could arrive at the same next version. The symptom was an intermittent failure in continuous
-integration. Rather than rerun the job until it passed, we traced it and found that a replay issued by
-the recovery agent had triggered a DAG that an unrelated test was using at the same moment. The
-read-modify-write is now protected by a database advisory lock. Once an agent is
-allowed to start real work, any resource it shares with other actors needs concurrency control, and a
-single-actor test suite will not reveal the problem.
-
-\subsection{L2: An Action Could Be Lost From the Audit Trail}\label{sec:l2}
-In the first version the audit row was written \emph{after} execution. A crash in that window,
-whether an out-of-memory kill or a lost database connection, could therefore let an action take
-effect without any record of it, and because the control loop catches per-tick exceptions the loss
-would probably have gone unnoticed. Since the system's central promise is that every action is both
-gated and audited, a single unaudited action would be enough to break it. The intent row, which
-already contains the policy verdict, is now committed \emph{before} execution and completed with the
-outcome afterwards. The record of what an agent intends to do should be durable before
-the agent does it.
-
-\subsection{L3: The Detector That Had No Callers}\label{sec:l3}
-Only the fault injector wrote to the table that both the recovery-time statistics and decision
-scoring read from. The monitoring agent updated the detection time on a row that already existed but
-never inserted one. The result was a complete, deterministic anomaly detector, with unit tests, that
-nothing called. Without the injector, a real incident that the agent detected would have reached the
-audit table but never become an incident record, and production would have been unable to reproduce
-the experiment's own metrics. We noticed this while planning a later feature, by reading the code; no
-test failed. A component can pass all of its own tests and still be disconnected, so
-follow the data from production input all the way to the reported metric.
-
-\subsection{L4: Two Taxonomies That Never Met}\label{sec:l4}
-Decision correctness is scored against a set of accepted mitigations \eqref{eq:decision}, and
-that set is keyed by the name of the \emph{injected scenario}. Live incidents use different fault-type
-names.
-Applying the set to live incidents would have marked every real incident ``incorrect by
-construction.'' A mapping from live fault types onto the same accepted-mitigation set was added
-before the metric was exposed outside the experiment harness. A metric defined in the
-experiment's own vocabulary cannot move into production without an explicit mapping.
-
-\subsection{L5: Hermeticity by Enumeration Does Not Scale}\label{sec:l5}
-One class of unit-test failure kept recurring: a test that did not mock one module's database handle
-turned a millisecond test into a thirty-second connection-pool timeout. We patched it one test at a
-time, four times over, before dealing with the cause. All such calls
-now go through a single connection-pool accessor, which the test setup patches to fail at once. When
-we removed one essential mock to check the guard, six tests failed within seconds and each one named
-the cause. A bug that has been fixed four times in four places is a sign that the
-mechanism producing it needs to change.
+\subsection{L1--L5: Defects Behind the Test Suite}\label{sec:l1}
+Five lessons concern defects in the system itself and are given in full in the supplementary
+material. In brief: a versioned-partition write shared by agents and tests had no lock (L1); the
+audit row was written after execution, so a crash could leave an action unrecorded (L2); the
+anomaly detector was complete and unit-tested but had no callers (L3); decision scoring used
+scenario names that live incidents never carry (L4); and missing database mocks recurred until one
+guarded accessor replaced per-test patches (L5).
 
 \subsection{L6: What the Adversarial Corpus Found}\label{sec:l6}
 When the generated corpus was graded against the independent oracle (the numbers are in
