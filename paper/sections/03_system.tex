@@ -5,8 +5,10 @@ its telemetry, layer 3 holds the four bounded agents, layer 4 is the policy gate
 and audits whatever the gate allows. Layers 6 and 7, orchestration and enterprise governance, extend
 the base paper's design~\cite{kirubakaran2025governing}. The campaign exercised layers 1 through 4, the write-ahead audit log in
 layer 5, and the control loop and arbitration in layer 6. It did not exercise the autonomy-mode
-transitions, did not engage the kill switch, and did not use layer 7. The remainder of this section
-describes the layers in order.
+transitions, did not engage the kill switch, and did not use layer 7. Some components span two
+layers: the control loop of layer 6 drives the agents of layer 3, and the trust core sits between
+execution in layer 5 and orchestration in layer 6. The subsections below therefore follow
+components rather than layers, and each heading names the layers its component touches.
 
 \begin{figure*}[t]
 \centering

@@ -41,10 +41,10 @@ system's favor.
 \subsection{Limitations and Threats to Validity}\label{sec:limitations}
 
 \subsubsection{Threats to Validity}
-We see eleven threats. Four of them (fault labels in the input, unverified recovery, the
-detection clock, and per-escalation human draws) favor the agents, and one (modelled baselines)
-favors the non-agent comparators; Section~\ref{sec:rationale} explains why the first group leaves
-the paper's negative findings conservative. \emph{Simulated human.} All comparisons with \texttt{baseline} depend on the
+We see twelve threats. Four of them (fault labels in the input, unverified recovery, the
+detection clock, and per-escalation human draws) favor the agents, and two (modeled baselines and
+per-request intervention counting) favor the non-agent comparators; Section~\ref{sec:rationale}
+explains which findings each group affects. \emph{Simulated human.} All comparisons with \texttt{baseline} depend on the
 log-normal on-call model. Section~\ref{sec:sensitivity} gives the break-even point; it does not argue
 that the model is right. \emph{Per-escalation human draws.} The simulator drew one delay per
 escalation and kept the fastest, so configurations that escalate repeatedly get shorter MTTRs.
@@ -53,7 +53,7 @@ Section~\ref{sec:humanartifact} attributes most of the MTTR gain of \texttt{full
 correctness measures the choice of a mitigation for a known fault, not diagnosis
 (Section~\ref{sec:decision}). \emph{Unverified recovery.} For agents the MTTR clock stops at the first
 allowed remediating action, with no check that the pipeline recovered and no requirement that the
-action be an accepted one (Section~\ref{sec:problem}). \emph{Modelled baselines.} In \texttt{rule\_based} and \texttt{autoscale},
+action be an accepted one (Section~\ref{sec:problem}). \emph{Modeled baselines.} In \texttt{rule\_based} and \texttt{autoscale},
 covered faults are resolved after fixed latencies that we assumed (Section~\ref{sec:method}). Their
 lead over the agents comes from those assumptions and is not a measurement of any deployed rule engine
 or autoscaler. \emph{Synthetic workload.} Our data are a downscaled synthetic table with injected
@@ -72,7 +72,11 @@ evidence from a paired design. \emph{Detection-clock asymmetry.} Non-agent confi
 injection by construction, whereas agent configurations start the MTTR clock only when the monitoring
 agent flags the fault (Section~\ref{sec:problem}). The agents' recovery times therefore omit a
 detection interval that the non-agent figures include, which favors the agents in every MTTR
-comparison. \emph{Cost measurement.} The metered term of \eqref{eq:cost} is integrated between two
+comparison. \emph{Per-request intervention counting.} Manual interventions count escalation requests, so an
+agent that re-escalates an open fault on successive ticks of the 2\,s control loop files several,
+whereas a non-agent responder files one per fault (Section~\ref{sec:problem}). The rise reported for
+\texttt{full} and \texttt{recovery\_only} therefore overstates the number of incidents that needed a
+human. \emph{Cost measurement.} The metered term of \eqref{eq:cost} is integrated between two
 resource samples per run, which spans the 300\,s control loop for agent configurations but only a few
 seconds for non-agent ones. In addition, the Airflow pool size and the streaming-worker target carry
 over from one run to the next because the campaign never reset them. Cost comparisons therefore rest

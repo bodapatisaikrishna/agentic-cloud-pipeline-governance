@@ -5,6 +5,14 @@ per phase, `v1.0.0` at Phase 9.
 
 ## [Unreleased]
 
+### Paper
+- Reviewer minor points m1–m3, m5–m17, m19: abstract wording, IEEE keywords, freshness and
+  manual-intervention definitions, control-tick and storage notes, Holm family size, provenance
+  deviation field, table captions/units, layer mapping, American spelling, lesson labels, and
+  verified references (base-paper pages; Romano et al. venue from the original; AIOpsLab → MLSys 2025;
+  Rystrøm et al. → IASEAI 2026; OPA docs v0.68.0). New generated macros: `relpctAbs*`,
+  `holmFamily`, `Interv*MedianShort`.
+
 ### Security
 - **pyasn1 0.6.4 → 0.6.5** (`uv lock --upgrade-package pyasn1`): four HIGH CVEs
   (CVE-2026-119194 … CVE-2026-119197) published after 2026-11-25 failed both the pip-audit step

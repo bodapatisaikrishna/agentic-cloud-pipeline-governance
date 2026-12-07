@@ -2,7 +2,10 @@
 
 \subsection{Setting}
 A pipeline emits a telemetry snapshot $s_k$ at each control tick $k$. The tick period $\tau$ is 15\,s
-by default and was set to 2\,s in the evaluation campaign. A fault $f$ is injected at time $t_f$,
+by default and was set to 2\,s in the evaluation campaign, so a 300\,s control loop contains 150 ticks
+rather than 20. A shorter tick lets the monitoring agent detect a fault sooner, which shortens agent
+MTTR, and lets an agent re-escalate an open fault more often, which raises its count of
+manual-intervention requests; we did not vary $\tau$. A fault $f$ is injected at time $t_f$,
 detected at $t_d \ge t_f$, and resolved at $t_r \ge t_d$, either by an executed mitigation or by an
 escalation that the on-call engineer handles. A \emph{configuration} $\pi$ is a responder that maps
 snapshots to actions. In an agent configuration, each enabled agent $g$ proposes an action
@@ -43,7 +46,8 @@ Each run injects a single fault. Its recovery time, cost, and decision correctne
   D(r) &= \mathbf{1}\bigl[\text{executed mitigation} \in \mathcal{A}^{*}(f)\bigr]. \label{eq:decision}
 \end{align}
 Here $C_{\mathrm{meas}}$ is the metered compute and storage cost, with compute priced at
-$\rho_c = 0.05$ per unit-second and storage at 0.01 per GB-hour; $u_\pi$ is the allocation that
+$\rho_c = 0.05$ per unit-second and storage at 0.01 per GB-hour (the committed per-run data store only
+the metered total, so storage is not reported separately); $u_\pi$ is the allocation that
 configuration $\pi$ holds over the horizon $T_h = 300$\,s; and $\mathcal{A}^{*}(f)$ is the set of
 accepted mitigations for the injected fault. The three configurations that right-size their
 allocation, \texttt{autoscale}, \texttt{optimization\_only}, and \texttt{full}, hold $u_\pi = 3$
@@ -59,7 +63,12 @@ paper~\cite{kirubakaran2025governing}, \eqref{eq:mttr} measures recovery from de
 configurations a fixed monitor stamps detection at injection, $t_d = t_f$, so their MTTR also covers
 the detection interval. In an agent configuration the clock starts only when the monitoring agent
 flags the fault, which can be up to one tick plus one model call after injection. Manual
-interventions and data freshness are direct counts and lags read from telemetry.
+interventions count the escalation requests filed during a run. A non-agent configuration files one
+per escalated fault, whereas an agent files one each time it escalates, so an agent that re-escalates
+an open fault on successive ticks files several. Data freshness is the lag of the streaming path. For
+the two faults that stall ingestion, upstream delay and ingress burst, it is the time the fault stayed
+open, $F(r) = t_r - t_f$; for schema drift and resource contention, which do not stall ingestion, it
+is $0$.
 
 \subsection{The Evaluation-Validity Question}
 Let $\tilde{x}_{\mathrm{live}}$ and $\tilde{x}_{\mathrm{mock}}$ denote the median of metric $x$ for the

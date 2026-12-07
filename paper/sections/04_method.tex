@@ -94,10 +94,13 @@ because RQ4 asks what an evaluation reports when it runs on such a path, not how
 would perform. The live--mock gap it yields is accordingly an upper bound on what a mock can hide.
 
 The first three choices, and the simulator flaw of Section~\ref{sec:humanartifact}, all favor the
-agents. The findings that go against the design (that the agents raise manual interventions, choose
-an accepted mitigation in fewer than half of their runs, and fall far short of the mock on speed and
-correctness) are therefore conservative: correcting these choices can only strengthen them. Two
-results need a different reading. The MTTR reduction against \texttt{baseline} is biased upward,
+agents. The findings that the agents choose an accepted mitigation in fewer than half of their runs,
+recover more slowly than the two non-agent responders, and fall far short of the mock on speed and
+correctness are therefore conservative: correcting these choices can only strengthen them. Three
+results need a different reading. The rise in manual interventions works against the agents, because
+the metric counts escalation requests and an agent that re-escalates an open fault files one per
+escalation, while a non-agent responder files one per fault (Section~\ref{sec:problem}); it shows
+how often the agents hand work back to the human, not how many incidents needed one. The MTTR reduction against \texttt{baseline} is biased upward,
 and Section~\ref{sec:results} does not treat it as an agent effect. The comparison with the two
 non-agent responders (RQ2) is conditional on the remediation latencies we assumed for them
 (Section~\ref{sec:method}), so we claim only that the agents recover more slowly than a responder
@@ -141,7 +144,8 @@ We report medians with interquartile ranges, together with bootstrap~\cite{efron
 for differences between medians. Each Cliff's $\delta$~\cite{cliff1993} is reported with its own bootstrap interval and
 read against the conventional thresholds: $|\delta|<0.147$ negligible, $0.147$--$0.33$ small,
 $0.33$--$0.474$ medium, and $\geq 0.474$ large~\cite{romano2006ordinal}. Mann--Whitney $U$ tests~\cite{mann1947} are
-Holm-corrected~\cite{holm1979} across the full family of comparisons, and proportions are given with Wilson
+Holm-corrected~\cite{holm1979} across one family of all \NHolmFamily{} configuration-by-metric
+comparisons with \texttt{baseline} (Table~\ref{tab:effects}), and proportions are given with Wilson
 intervals~\cite{wilson1927}. All comparisons in Section~\ref{sec:results} are exploratory. The campaign was designed and
 run before any individual comparison was written up, and it was not pre-registered as a confirmatory
 study.

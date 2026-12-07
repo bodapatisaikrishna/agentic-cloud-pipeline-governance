@@ -74,7 +74,10 @@ def _headline_numbers(
             vals = ps._values(prim, cfg, metric)
             if vals:
                 nums.add(fnum(stats.median(vals)), key, cfg, "median")
+                if key == "Interv":
+                    nums.add(f"{stats.median(vals):g}", key, cfg, "medianShort")
         nums.add(len(ps._values(prim, cfg, "mttr_s")), "n", cfg)
+    nums.add(len(comps), "holmFamily")
     for r in comps:
         tag = (r["metric"], r["config"])
         nums.add(fnum(r["median_diff"]), "diff", *tag)
@@ -85,6 +88,7 @@ def _headline_numbers(
         nums.add(fp(r["p_holm"]), "pHolm", *tag)
         if r["relative_change_pct"] is not None:
             nums.add(true_minus(f"{r['relative_change_pct']:.0f}"), "relpct", *tag)
+            nums.add(f"{abs(r['relative_change_pct']):.0f}", "relpctAbs", *tag)
     for r in lvm:
         nums.add(fnum(r["median_treat"]), "LiveVsMock", r["metric"], "live")
         nums.add(fnum(r["median_control"]), "LiveVsMock", r["metric"], "mock")

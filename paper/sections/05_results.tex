@@ -4,9 +4,9 @@ Every measured value reported below was computed by a script directly from the r
 telemetry (Section~\ref{sec:method}); apart from design constants and the figures quoted from the base
 paper, no number was entered by hand. The \NRunsTotal{} runs of the three arms all completed, without
 aborts and without reaching the token ceiling, and the provenance check found
-$\NProvenanceProblems{}$ deviation across the merged arms. It stems from a restart of the supervisor
-partway through the campaign, which was needed after a failure of the host infrastructure unrelated
-to the experiment. The fix shipped with that restart touched only the supervisor's health check and no code
+$\NProvenanceProblems{}$ deviation across the merged arms: the recorded code revision differs between
+the runs made before and after a restart of the supervisor partway through the campaign. The restart was needed after a failure of the host infrastructure
+unrelated to the experiment. The fix shipped with that restart touched only the supervisor's health check and no code
 that a run executes, and we confirmed this with a diff before treating the three arms as one dataset.
 The first three subsections answer RQ1--RQ3 with the live model. Section~\ref{sec:livemock} then shows
 that those answers change depending on whether the model was real (RQ4).
@@ -15,7 +15,8 @@ that those answers change depending on whether the model was real (RQ4).
 
 \begin{table*}[t]
 \centering
-\caption{Median [IQR] for Each Configuration; $n$ Counts Replicates Pooled Over All Scenarios}
+\caption{Median [IQR Width] for Each Configuration; $n$ Counts Replicates Pooled Over All Scenarios.
+  Decision Correct Is a 0/1 Indicator; Its Proportion Is Given in Section~\ref{sec:decision}}
 \label{tab:main}
 \small
 \input{generated/tab_main.tex}
@@ -92,7 +93,9 @@ reduction of more than 70\%~\cite{kirubakaran2025governing}, and \texttt{recover
 escalates exactly once per injected fault by construction, whereas an agent configuration that is
 rate-limited or denied by the budget can propose again on a later tick of the same 300\,s loop, with
 each cycle adding an escalation. We did not instrument which mechanism dominates, so we report the
-measurement and leave the mechanism open (Section~\ref{sec:discussion}). Because reducing manual
+measurement and leave the mechanism open (Section~\ref{sec:discussion}). The metric counts escalation
+requests rather than incidents (Section~\ref{sec:problem}), so the increase shows how often the
+agents hand work back to the human, not that more incidents needed one. Because reducing manual
 interventions is the system's stated purpose, we count this increase as a negative result for the
 design. The answer to RQ1 is therefore mixed: with a live model, the full system beats static
 orchestration on recovery time and cost, but not on manual interventions.
@@ -258,7 +261,8 @@ portable measure.
 \begin{table*}[t]
 \centering
 \caption{Closed-Form Break-Even Points: The Assumed Median Human Latency (s) and Static Provisioning
-  Level (Units) Below Which Each Configuration No Longer Beats Its Comparator}
+  Level (Units) Below Which Each Configuration No Longer Beats Its Comparator. A Dash Marks a
+  Configuration That Does Not Right-Size Its Allocation, for Which No Static Break-Even Exists}
 \label{tab:sensitivity}
 \small
 \input{generated/tab_sensitivity.tex}

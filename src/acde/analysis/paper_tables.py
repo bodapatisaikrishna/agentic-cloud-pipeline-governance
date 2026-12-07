@@ -288,7 +288,7 @@ def sensitivity_table(report: dict[str, Any]) -> str:
             "MTTR (s)",
             "Human break-even (s)",
             "Cost reduction (\\%)",
-            "Static break-even",
+            "Static break-even (units)",
         ],
         rows,
         "lrrrr",

@@ -13,7 +13,7 @@ table in separate statements with no lock held, so that two callers working on t
 once could arrive at the same next version. The symptom was an intermittent failure in continuous
 integration. Rather than rerun the job until it passed, we traced it and found that a replay issued by
 the recovery agent had triggered a DAG that an unrelated test was using at the same moment. The
-read-modify-write is now protected by a database advisory lock. \emph{Lesson:} once an agent is
+read-modify-write is now protected by a database advisory lock. Once an agent is
 allowed to start real work, any resource it shares with other actors needs concurrency control, and a
 single-actor test suite will not reveal the problem.
 
@@ -24,7 +24,7 @@ effect without any record of it, and because the control loop catches per-tick e
 would probably have gone unnoticed. Since the system's central promise is that every action is both
 gated and audited, a single unaudited action would be enough to break it. The intent row, which
 already contains the policy verdict, is now committed \emph{before} execution and completed with the
-outcome afterwards. \emph{Lesson:} the record of what an agent intends to do should be durable before
+outcome afterwards. The record of what an agent intends to do should be durable before
 the agent does it.
 
 \subsection{L3: The Detector That Had No Callers}\label{sec:l3}
@@ -34,7 +34,7 @@ never inserted one. The result was a complete, deterministic anomaly detector, w
 nothing called. Without the injector, a real incident that the agent detected would have reached the
 audit table but never become an incident record, and production would have been unable to reproduce
 the experiment's own metrics. We noticed this while planning a later feature, by reading the code; no
-test failed. \emph{Lesson:} a component can pass all of its own tests and still be disconnected, so
+test failed. A component can pass all of its own tests and still be disconnected, so
 follow the data from production input all the way to the reported metric.
 
 \subsection{L4: Two Taxonomies That Never Met}\label{sec:l4}
@@ -43,7 +43,7 @@ that set is keyed by the name of the \emph{injected scenario}. Live incidents us
 names.
 Applying the set to live incidents would have marked every real incident ``incorrect by
 construction.'' A mapping from live fault types onto the same accepted-mitigation set was added
-before the metric was exposed outside the experiment harness. \emph{Lesson:} a metric defined in the
+before the metric was exposed outside the experiment harness. A metric defined in the
 experiment's own vocabulary cannot move into production without an explicit mapping.
 
 \subsection{L5: Hermeticity by Enumeration Does Not Scale}\label{sec:l5}
@@ -52,7 +52,7 @@ turned a millisecond test into a thirty-second connection-pool timeout. We patch
 time, four times over, before dealing with the cause. All such calls
 now go through a single connection-pool accessor, which the test setup patches to fail at once. When
 we removed one essential mock to check the guard, six tests failed within seconds and each one named
-the cause. \emph{Lesson:} a bug that has been fixed four times in four places is a sign that the
+the cause. A bug that has been fixed four times in four places is a sign that the
 mechanism producing it needs to change.
 
 \subsection{L6: What the Adversarial Corpus Found}\label{sec:l6}
@@ -74,7 +74,7 @@ semantics.
 
 Third, once the contract fixes were in, the policy agreed with the independent specification on all
 graded cases, so containment is now a measured quantity with a confidence interval rather than an
-assertion inherited from the code under test. \emph{Lesson:} a policy that its authors consider safe
+assertion inherited from the code under test. A policy that its authors consider safe
 should be regarded as untested until an oracle written independently of it has tried to break it and
 failed.
 
@@ -86,7 +86,7 @@ full campaign would otherwise have run with a detector degraded to a no-op, and 
 number would have measured the provider's retirement of the model rather than the system. The
 supervisor has a guard against streaks of degraded calls, so it would have caught the problem
 eventually, but only after several runs had been wasted. The pilot caught it on the first call.
-\emph{Lesson:} in a long experiment that costs money, the cheapest validity check is a short run with
+In a long experiment that costs money, the cheapest validity check is a short run with
 the real settings. A model that a provider still lists may no longer answer.
 
 \subsection{L8: The Simulated Engineer Rewarded Repeated Escalation}\label{sec:humanartifact}
@@ -123,7 +123,7 @@ re-escalation was recorded as a further row.
 The simulator now pages the engineer once per incident, starting at the first escalation, with a
 single delay per fault that paired runs share; the change and its tests are in the public repository
 listed under Data and Code Availability. A pre-registered
-re-run with the corrected simulator is planned, but none of its numbers appear here. \emph{Lesson:}
-because a simulated human is part of the measuring instrument, it has to be checked as carefully as
+re-run with the corrected simulator is planned, but none of its numbers appear here.
+Because a simulated human is part of the measuring instrument, it has to be checked as carefully as
 the system under test, and in particular its output should not depend on how often the system asks
 it for help.

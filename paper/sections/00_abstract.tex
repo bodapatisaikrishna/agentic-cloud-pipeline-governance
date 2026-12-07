@@ -1,14 +1,15 @@
 \begin{abstract}
 A recent proposal governs cloud data pipelines with four policy-gated LLM agents and reports
-substantial gains over static orchestration, without saying which model-in-the-loop condition
-produced them. We implement the system and evaluate it with a real, remote language model in a
+large gains over static orchestration without saying which model-in-the-loop condition produced
+them. We implement the system and evaluate it with a live remote language model in a
 \NRunsTotal{}-run campaign that crosses four injected fault scenarios with eight configurations: three
-non-agent comparators, the full system, and four single-agent ablations. With a live model, the full
-system changes mean time to recovery (MTTR) by \NRelpctMttrSFull{}\% and cost by
-\NRelpctCostUnitsFull{}\% relative to static orchestration, but neither is a clean agent effect: an
+non-agent comparators, the full system, and four single-agent ablations. The full
+system reduces mean time to recovery (MTTR) by \NRelpctAbsMttrSFull{}\% and cost by
+\NRelpctAbsCostUnitsFull{}\% relative to static orchestration, but neither is a clean agent effect: an
 assumed provisioning gap accounts for most of the cost change, and most of the MTTR change traces to
-a flaw we found afterwards in the simulated on-call engineer. The full system also
-\emph{increases} manual interventions by \NRelpctManualInterventionsFull{}\%, and two idealized
+a flaw we later found in the simulated on-call engineer. It also
+\emph{raises} median manual-intervention requests per run from \NIntervBaselineMedianShort{}
+to \NIntervFullMedianShort{}, and two idealized
 non-LLM baselines recover faster still. Although each agent is told the injected fault type, the
 live model chooses an accepted mitigation in only \NDecisionCorrectCountFull{} of \NNFull{} runs. A
 deterministic mock that maps each fault type to its accepted mitigation scores
@@ -17,10 +18,10 @@ magnitude faster, so an oracle-like mock supports conclusions that the live syst
 Graded against an oracle independent of the policy code, a generated adversarial corpus of
 $\NAdversarialCases{}$ cases yields containment $\geq\NAdversarialWilsonLo{}$, but only after two
 contract-layer gaps it exposed were fixed. The evidence is limited to one host, synthetic
-data, a simulated on-call engineer, one live model family, and modelled baselines.
+data, a simulated on-call engineer, one live model family, and modeled baselines.
 \end{abstract}
 
 \begin{IEEEkeywords}
-LLM agents, cloud data pipeline governance, policy-as-code, Open Policy Agent, AIOps,
-evaluation methodology, adversarial evaluation, mock-vs-live evaluation validity
+Large language models, multi-agent systems, AIOps, cloud computing, data pipelines,
+policy-based management, software reliability, evaluation methodology
 \end{IEEEkeywords}
