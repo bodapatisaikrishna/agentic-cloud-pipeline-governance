@@ -2,7 +2,7 @@
 
 **Manuscript reviewed:** `submission_package/IEEE_Journal_Paper.pdf` (18 pp., commit `5c6165b`), with the LaTeX source, the generated tables and numbers, and the public code repository.
 **Review date:** 2026-12-07.
-**Status:** Sections 1–14 are the first-round review of commit `5c6165b`. Section 15 re-reviews the revised manuscript (commit `a2c443b`) item by item, Section 16 lists errata in this report, and Section 17 gives the updated recommendation.
+**Status:** Sections 1–14 are the first-round review of commit `5c6165b`. Section 15 re-reviews the revised manuscript (commit `a2c443b`) item by item, and Section 15.7 updates those statuses for the second revision (commits `c2c2cfb`, `a66156b`). Section 16 lists errata in this report, and Section 17 gives the updated recommendation.
 **Process and disclosure:** This review used the ARS paper-reviewer full mode, run inline by one model in one session. It covers five perspectives: journal fit, methodology, domain, cross-disciplinary, and devil's advocate. The perspectives are role-separated but not independent: they share one model family and one context. The review is **NOT_CALIBRATED** (no measured reviewer error profile exists). The reviewer had read access to the source code, and several findings below were verified against it; each verified finding is marked **[verified in code]**. Statements marked **[unverified]** could not be confirmed.
 
 ---
@@ -322,6 +322,25 @@ The first three are verified directly in the released code. All four go to the v
 
 Two of its points no longer hold as stated. The paper now says what the mock is and does not present the gap as a general property of mocks (C1). It also reports and interprets the 34/80 decision-quality result as an upper bound (C2), which the first round said "goes unremarked." The remaining force of the argument is that most measured positive effects are not clean agent effects. The paper now concedes this explicitly rather than contesting it. What is left is a well-documented negative and methodological result whose robustness rests on the direction-of-bias argument rather than on corrected measurements.
 
+### 15.7 Second revision (commits `c2c2cfb`, `a66156b`)
+
+The authors then closed the items that could be addressed from the committed data without new runs. Each was checked in the manuscript source and in the generated macro file (`paper/generated/numbers.tex`); every new number in the text comes from a macro, and the generator has unit tests (`tests/unit/test_paper_robustness.py`). This table supersedes the matching rows of Sections 15.2 and 15.3.
+
+| Item | Previous | Now | What changed | Remaining gap |
+|---|---|---|---|---|
+| M2 independence of U tests | Open | **Resolved** | Section V-I adds a scenario-stratified permutation test (labels permuted within scenario, 5,000 permutations, Holm over the same 28 comparisons). Section VI-A: all 28 comparisons keep their verdict; for `full`, the stratified Holm-adjusted p-values for MTTR, cost and manual interventions sit at the smallest value 5,000 permutations allow. | Runs within a scenario still share a seed schedule. Stratification removes the pooling concern but not within-scenario dependence; acceptable for exploratory tests. |
+| M3 binary metrics as medians | Partly resolved | **Resolved** | Manual interventions now reported as mean requests per run (7.00 for `full` vs 1.00 for `baseline`) and a rate ratio of 7.00 with a bootstrap 95% CI of 6.07–7.96. | The interval is a bootstrap ratio of means, not a parametric count model. That is adequate here; N1 (requests vs incidents) still applies to what is being counted. |
+| M5 cost comparability | Disclosed | **Partly resolved** | Section VI-A now splits cost into its two terms: median metered cost 24.8 units for `full` vs 37.5 for `baseline`, assumed provisioning 45 vs 120 units. Most of the headline gap is therefore the provisioning assumption, which the text says. | The metered terms still integrate over different windows (stated, with a pointer to the threats). A like-for-like metered comparison needs the re-run described in Section VIII. |
+| M7 about four calls per run | Open | **Resolved** | Section VI-F: a median `full` run makes 4.00 real model calls and serves 214 proposals from the in-run cache; the live results are scoped to "a handful of model decisions per fault" for four labelled faults, not long incidents. | Single model family (E7) remains a limitation, now stated in the right terms. |
+| M8 live-arm reproducibility | Open | **Partly resolved** | Table I and Section V-F give the provider and endpoint (NVIDIA API catalog, `https://integrate.api.nvidia.com/v1`), the live-arm dates (22–25 Sept. 2026), and the prompt location (`src/acde/llm/prompts/`, identical across both recorded code revisions). | No archival DOI yet (Data Availability gives only the repository URL). Appendix C (`C_reproduction.tex`) is still not compiled into the manuscript or the supplement. |
+| M9 adversarial on its own fix set | Partly disclosed | **Disclosed (improved)** | Section VI-H now reports the pre-fix results: under the pinned OPA 0.68.0 all 3,867 unsafe proposals were contained but 14 malformed-parameter cases raised gate errors; under OPA 1.19.1 the same pre-fix code allowed 38 unsafe proposals (3,829/3,867 contained, Wilson lower bound 0.9865). It states that the post-fix figure only shows the fixes hold on the corpus that found the gaps. | Pre-fix figures are in the text, not in Table VIII (tables were generated but not included). No held-out post-freeze corpus (E8). |
+| M11 significance of the target | Partly resolved | **Resolved** | Section I now states that the pattern (an LLM agent emits a typed action that a policy engine decides before execution) is shared by ActGov [zhang2026actgov] and the enterprise data-engineering agent of [zheng2026separating], so the questions apply to that class of design. | None for this point. |
+| m18 length | Partly resolved | **Partly resolved** | The added analysis text brings the paper to 20 pp. (was 19). | Still above the 12–14 pp. typical of IEEE Transactions; the venue's overlength policy decides whether more moves to the supplement. |
+
+Unchanged by the second revision: C1–C4, M4, M6 and M10 stay **Disclosed** (they need the runs E1–E5, E10), N1 stays **Disclosed**, and m4 (author details) stays **Open**.
+
+The split also makes the metering-window problem visible in absolute terms. Configurations that hold the static allocation but run the full agent loop (`monitor_only`, `recovery_only`) have a median metered cost of 1,103 units against 37.5 for `baseline`, because the agent loop is metered over 300 s and a non-agent response over a few seconds. Section VI-A already reports this excess (Table III) and attributes it to the measurement. This supports the paper's own reading that the metered comparison is not like-for-like.
+
 ## 16. Errata in this report
 
 - Section 4, C1 cites "Section V-E ('Matrix and Arms')". In the reviewed version that subsection was V-D.
@@ -336,16 +355,12 @@ Two of its points no longer hold as stated. The paper now says what the mock is 
 
 - The four critical issues no longer misstate what the evidence shows. Each is now disclosed in the method, scoped in the claims, and listed as a threat. The new direction-of-bias analysis (Section V-E) shows that the paper's negative conclusions survive them.
 - What keeps this from Minor Revision is that none of C1–C4 has been fixed by measurement. A reader is asked to accept upper- and lower-bound arguments in place of the label-blind, latency-matched, verified-recovery and corrected-simulator runs (E1–E4). The corrected-simulator run (E1) matters most, since its code is already frozen.
-- Several major points can be closed **without new runs** and should be done before resubmission:
-  - scenario-stratified tests (M2);
-  - pre-fix adversarial numbers in Table VIII (M9);
-  - a sentence on calls per run and the narrowed generalization (M7);
-  - provider, dates, prompts and a DOI (M8);
-  - author details (m4).
+- The points that could be closed **without new runs** have now been addressed (Section 15.7): stratified tests (M2), count reporting (M3), the cost split (M5), calls per run (M7), provider/dates/prompts (M8), pre-fix adversarial results (M9) and the design-class framing (M11). None changes a verdict, which strengthens the existing conclusions but does not move the recommendation, since the binding gaps are measurement gaps.
+- Still outstanding without new runs: an archival DOI and the reproduction appendix (M8), author details (m4), and moving the pre-fix figures into Table VIII (M9, optional).
 
 **Conditions for acceptance at resubmission:**
 
 1. E1 run and reported as the primary MTTR evidence, with `escalated_incidents` replacing per-request counts (C4, M10, N1).
 2. At least one non-oracle mock (E3) and a label-blind live arm (E2), or an explicit narrowing of RQ3–RQ4 to "given labels" and "against an oracle-like mock" in the title-level claims.
-3. The writing and analysis items listed above.
+3. The remaining no-new-runs items listed above (DOI, reproduction appendix, author details).
 
