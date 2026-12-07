@@ -3,6 +3,10 @@ The implementation, the Rego policies, the per-run campaign data for all \NRunsT
 adversarial-corpus results, and the scripts that regenerate every table, figure, and reported number
 in this paper are available at
 \url{https://github.com/bodapatisaikrishna/agentic-cloud-pipeline-governance}.
+The repository also contains a one-script deployment of the governance stack (PostgreSQL, the
+policy engine, the operator API, and the control loop) to a single Microsoft Azure Arm64 virtual
+machine behind HTTPS. That instance runs in \texttt{shadow} mode with the mock model, and no result
+reported in this paper comes from it.
 
 \section*{ACKNOWLEDGMENT}
 Generative AI tools (Claude, Anthropic) were used to assist with software development, analysis

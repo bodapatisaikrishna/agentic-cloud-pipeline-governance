@@ -90,25 +90,3 @@ full audit log through a keyset cursor. Role-based access control with viewer, a
 roles, together with a tenant registry, binds each actor to a tenant and lets an operator suspend a
 tenant. This layer supports multi-tenant deployment but played no part in the experimental
 measurements.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/azure_deployment.pdf}
-\caption{Cloud deployment on Microsoft Azure.}
-\label{fig:deploy}
-\end{figure}
-
-\subsection{Cloud Deployment}
-To show that the governance stack runs outside the laboratory host, we deployed it to a single
-Microsoft Azure virtual machine (Fig.~\ref{fig:deploy}): a \texttt{Standard\_B2pls\_v2} instance
-(Arm64, 2 vCPU, 4\,GB) running Ubuntu 24.04 in the Southeast Asia region. One script provisions the
-machine, and cloud-init installs Docker, generates every secret on the machine itself, and starts a
-Docker Compose stack of PostgreSQL, the policy engine, the operator API, and the control loop. The API is served over HTTPS
-by a Caddy reverse proxy with a Let's Encrypt certificate; ports 443 and 80 are reachable from the
-internet and SSH only from the deployer's address. The policy engine runs the release pinned for the
-campaign (Table~\ref{tab:testbed}), rebuilt for Arm64. Because no production pipeline sits behind
-this machine, it runs in \texttt{shadow} mode with the mock model and a no-op connector, so it
-observes and proposes but never acts. On the deployed instance we confirmed a valid certificate, the
-HTTP-to-HTTPS redirect, authentication on every protected endpoint and a pass on all seven readiness
-checks. None of the results in Section~\ref{sec:results} come from this machine, since the campaign
-also needs Airflow and Redpanda and these are not part of the cloud deployment.
