@@ -15,7 +15,7 @@ is the schema-compatibility class, and $v$ is set when a prior version exists. T
 returns \textsc{allow}, \textsc{deny}, \textsc{escalate}, or \textsc{allow-and-notify}.
 
 \subsection{Gate Semantics}
-The gate applies the rate limit of Eq.~\eqref{eq:rate} before any agent-specific policy and fails
+The gate applies the rate limit of \eqref{eq:rate} before any agent-specific policy and fails
 toward the human:
 \begin{equation}
   G(a,c) = \textsc{deny} \quad \text{if } n \ge n_{\max}, \qquad n_{\max}=5.
@@ -23,7 +23,7 @@ toward the human:
 \end{equation}
 A proposal that matches no policy pack, or that cannot be evaluated because the policy engine is
 unreachable, is escalated rather than allowed. An optimization action that scales resources passes
-the cost policy only if the condition in Eq.~\eqref{eq:budget} holds:
+the cost policy only if the condition in \eqref{eq:budget} holds:
 \begin{equation}
   m \le 0 \quad \text{or} \quad m \le B.
   \label{eq:budget}
@@ -34,7 +34,7 @@ Section~\ref{sec:system} describes all four policy packs.
 
 \subsection{Metrics}
 Each run injects a single fault. Its recovery time, cost, and decision correctness are defined by
-Eqs.~\eqref{eq:mttr}, \eqref{eq:cost}, and~\eqref{eq:decision}:
+\eqref{eq:mttr}--\eqref{eq:decision}:
 \begin{align}
   \mathrm{MTTR}(r) &= t_r - t_d, \label{eq:mttr}\\
   C(r) &= C_{\mathrm{meas}}(r) + \rho_c\, u_\pi\, T_h, \label{eq:cost}\\
@@ -46,9 +46,9 @@ configuration $\pi$ holds over the horizon $T_h = 300$\,s; and $\mathcal{A}^{*}(
 accepted mitigations for the injected fault. The three configurations that right-size their
 allocation, \texttt{autoscale}, \texttt{optimization\_only}, and \texttt{full}, hold $u_\pi = 3$
 units, and the others hold a static $u_\pi = 8$. Non-agent configurations never execute an agent
-mitigation, so $D(r)$ in Eq.~\eqref{eq:decision} is $0$ for them by construction.
+mitigation, so $D(r)$ in \eqref{eq:decision} is $0$ for them by construction.
 
-Like the base paper, Eq.~\eqref{eq:mttr} measures recovery from detection. In the non-agent
+Like the base paper~\cite{kirubakaran2025governing}, \eqref{eq:mttr} measures recovery from detection. In the non-agent
 configurations a fixed monitor stamps detection at injection, $t_d = t_f$, so their MTTR also covers
 the detection interval. In an agent configuration the clock starts only when the monitoring agent
 flags the fault, which can be up to one tick plus one model call after injection. Manual
@@ -63,7 +63,7 @@ define the divergence ratio as
   \label{eq:ratio}
 \end{equation}
 Reporting $\tilde{x}_{\mathrm{mock}}$ as the system's performance is valid only when $R_x$ in
-Eq.~\eqref{eq:ratio} is close to one. Section~\ref{sec:livemock} measures $R_x$ for each metric, which
+\eqref{eq:ratio} is close to one. Section~\ref{sec:livemock} measures $R_x$ for each metric, which
 answers RQ4 of Section~\ref{sec:intro}.
 
 \subsection{Threat Model}

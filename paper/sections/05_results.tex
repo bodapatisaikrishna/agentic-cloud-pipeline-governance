@@ -49,8 +49,8 @@ that those answers change depending on whether the model was real (RQ4).
 Table~\ref{tab:main} reports medians and interquartile ranges per configuration, and
 Table~\ref{tab:effects} compares each configuration with \texttt{baseline} using bootstrap confidence
 intervals, Cliff's $\delta$, and Holm-corrected Mann--Whitney $p$-values.
-Figures~\ref{fig:mttr} and~\ref{fig:effects} show the underlying distributions and effect sizes. The
-\texttt{full} configuration changes MTTR (Eq.~\eqref{eq:mttr}) from \NMttrBaselineMedian{}\,s to \NMttrFullMedian{}\,s
+Figs.~\ref{fig:mttr} and~\ref{fig:effects} show the underlying distributions and effect sizes. The
+\texttt{full} configuration changes MTTR~\eqref{eq:mttr} from \NMttrBaselineMedian{}\,s to \NMttrFullMedian{}\,s
 ($\Delta=\NDiffMttrSFull{}$\,s, $\NRelpctMttrSFull{}$\%, Cliff's $\delta=\NDeltaMttrSFull{}$,
 $p_{\mathrm{Holm}}\NPHolmMttrSFull{}$) and cost from \NCostBaselineMedian{} to \NCostFullMedian{}
 units ($\NRelpctCostUnitsFull{}$\%, $\delta=\NDeltaCostUnitsFull{}$,
@@ -61,9 +61,9 @@ smaller than the one the mock evaluation of the same configuration produces
 rewarded repeated escalation (Section~\ref{sec:humanartifact}). This caveat applies to every MTTR
 comparison that follows.
 
-Cost is the only headline metric whose change reaches the base paper's reported 25\% reduction
+Cost is the only headline metric whose change reaches the base paper's reported 25\% reduction~\cite{kirubakaran2025governing}
 (Table~\ref{tab:effects}), but the reduction depends on the assumed provisioning gap (Section~\ref{sec:sensitivity}). Most of it
-comes from the provisioning term of Eq.~\eqref{eq:cost}, which is an assumption, rather than from
+comes from the provisioning term of \eqref{eq:cost}, which is an assumption, rather than from
 metered compute. The pooled figure also hides two features of the cost data. First, the saving
 depends on the scenario: the median cost of \texttt{full} is below that of \texttt{baseline} in three
 scenarios but above it in \texttt{ingress\_burst} (\NCostScenFullIngressBurst{} against
@@ -83,7 +83,7 @@ The median rises from \NIntervBaselineMedian{}
 to \NIntervFullMedian{} ($\Delta=\NDiffManualInterventionsFull{}$,
 $\NRelpctManualInterventionsFull{}$\%, $\delta=\NDeltaManualInterventionsFull{}$,
 $p_{\mathrm{Holm}}\NPHolmManualInterventionsFull{}$), the reverse of the base paper's reported
-reduction of more than 70\%, and \texttt{recovery\_only} shows the same rise
+reduction of more than 70\%~\cite{kirubakaran2025governing}, and \texttt{recovery\_only} shows the same rise
 ($\NRelpctManualInterventionsRecoveryOnly{}$\%). One plausible mechanism is that \texttt{baseline}
 escalates exactly once per injected fault by construction, whereas an agent configuration that is
 rate-limited or denied by the budget can propose again on a later tick of the same 300\,s loop, with
@@ -120,14 +120,14 @@ system does not beat cheap automation on speed or on manual interventions.
 \subsection{Decision Quality}\label{sec:decision}
 
 The \texttt{decision\_correct} metric is scored against a per-scenario set of accepted mitigations
-(Eq.~\eqref{eq:decision}, Section~\ref{sec:method}), and every non-agent configuration scores zero by
+\eqref{eq:decision} (Section~\ref{sec:method}), and every non-agent configuration scores zero by
 construction. Among the agent configurations (Table~\ref{tab:effects}), only \texttt{full}
 ($\delta=\NDeltaDecisionCorrectFull{}$, $p_{\mathrm{Holm}}\NPHolmDecisionCorrectFull{}$),
 \texttt{optimization\_only} ($\delta=\NDeltaDecisionCorrectOptimizationOnly{}$), and
 \texttt{schema\_only} ($\delta=\NDeltaDecisionCorrectSchemaOnly{}$) change the metric significantly;
 \texttt{monitor\_only} and \texttt{recovery\_only} do not. Against an all-zero comparator, Cliff's
 $\delta$ equals the treatment group's success rate, so these values are also correct-mitigation
-rates in the sense of Eq.~\eqref{eq:decision}: \texttt{full} executes an accepted mitigation in $\NDeltaDecisionCorrectFull{}$ of its runs.
+rates in the sense of \eqref{eq:decision}: \texttt{full} executes an accepted mitigation in $\NDeltaDecisionCorrectFull{}$ of its runs.
 This is the one metric on which the live system achieves something that neither the static baseline
 nor the rule-based comparator can achieve at all. It answers RQ3 only in part, however, because fewer
 than half of the full system's runs act correctly. As Section~\ref{sec:livemock} shows, the mock
@@ -181,7 +181,7 @@ In Table~\ref{tab:live_mock} and Fig.~\ref{fig:live_mock}, \texttt{full} is comp
 conditions that differ only in the model, the live model of arm A and the deterministic mock of arm C.
 With the live model the median MTTR is \NLiveVsMockMttrSLive{}\,s, against \NLiveVsMockMttrSMock{}\,s
 under the mock, which gives a divergence ratio $R_{\mathrm{MTTR}}=\NLiveVsMockMttrSRatio{}$
-(Eq.~\eqref{eq:ratio}, Fig.~\ref{fig:live_mock}). The median decision-correct score rises from \NLiveVsMockDecisionCorrectLive{}
+\eqref{eq:ratio} (Fig.~\ref{fig:live_mock}). The median decision-correct score rises from \NLiveVsMockDecisionCorrectLive{}
 to \NLiveVsMockDecisionCorrectMock{} when the mock replaces the model (the live correct-mitigation rate
 being \NDeltaDecisionCorrectFull{}), and under the mock manual interventions fall from
 \NLiveVsMockManualInterventionsLive{} to \NLiveVsMockManualInterventionsMock{} and freshness from
@@ -203,7 +203,7 @@ what the model changes, and we do not read it that way.
 These results answer RQ4. The mock evaluation is not a noisier or scaled-down version of the live
 one. On recovery time and decision quality it is a categorically different and far more flattering
 experiment, and the earlier results in this section should be read with that in mind. We cannot tell
-which evaluation path produced the base paper's headline figures, because the paper does not say.
+which evaluation path produced the base paper's headline figures~\cite{kirubakaran2025governing}, because the paper does not say.
 What this campaign does show, for one system, is how much the evaluation path by itself can shift the
 result. A claim
 about this class of system drawn from a mock run is a claim about the mock, not about the model it

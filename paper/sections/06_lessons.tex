@@ -7,7 +7,7 @@ lesson below was found through an audit or an experiment rather than through a f
 is documented in the accompanying artifact.
 
 \subsection{L1: The Shared Resource Nobody Declared Concurrency-Unsafe}\label{sec:l1}
-Although the base design describes execution as deterministic and auditable, our code for creating a
+Although the base design describes execution as deterministic and auditable~\cite{kirubakaran2025governing}, our code for creating a
 versioned partition read the current maximum version and then dropped, created and registered a
 table in separate statements with no lock held, so that two callers working on the same partition at
 once could arrive at the same next version. The symptom was an intermittent failure in continuous
@@ -38,7 +38,7 @@ test failed. \emph{Lesson:} a component can pass all of its own tests and still 
 follow the data from production input all the way to the reported metric.
 
 \subsection{L4: Two Taxonomies That Never Met}\label{sec:l4}
-Decision correctness is scored against a set of accepted mitigations (Eq.~\eqref{eq:decision}), and
+Decision correctness is scored against a set of accepted mitigations \eqref{eq:decision}, and
 that set is keyed by the name of the \emph{injected scenario}. Live incidents use different fault-type
 names.
 Applying the set to live incidents would have marked every real incident ``incorrect by

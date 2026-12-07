@@ -3,7 +3,7 @@
 The system is organized in seven layers (Fig.~\ref{fig:arch}). Layers 1 and 2 form the data plane and
 its telemetry, layer 3 holds the four bounded agents, layer 4 is the policy gate, and layer 5 executes
 and audits whatever the gate allows. Layers 6 and 7, orchestration and enterprise governance, extend
-the base paper's design. The campaign exercised layers 1 through 4, the write-ahead audit log in
+the base paper's design~\cite{kirubakaran2025governing}. The campaign exercised layers 1 through 4, the write-ahead audit log in
 layer 5, and the control loop and arbitration in layer 6. It did not exercise the autonomy-mode
 transitions, did not engage the kill switch, and did not use layer 7. The remainder of this section
 describes the layers in order.
@@ -17,12 +17,12 @@ the enterprise extension, each layer belongs to. Numbered markers follow one con
 \end{figure*}
 
 \subsection{Layers 1 and 2: Data Plane and Telemetry}
-A batch pipeline in Apache Airflow ingests a TPC-DS-derived dataset into versioned warehouse
+A batch pipeline in Apache Airflow ingests a TPC-DS-derived~\cite{poess2002tpcds} dataset into versioned warehouse
 partitions, and a streaming consumer reads from a Redpanda topic. All telemetry, including pipeline
 metrics, resource usage, task runs, agent actions, failure events, and manual interventions, is
 written to a PostgreSQL \texttt{telemetry} schema. Every experimental metric in this paper is
 reconstructed from that schema rather than logged separately. The same layer tracks data freshness and
-maintains the cost ledger behind the cost model of Eq.~\eqref{eq:cost}.
+maintains the cost ledger behind the cost model of \eqref{eq:cost}.
 
 \subsection{Layers 3 and 6: Agents and Orchestration}
 All four agents run the same loop, traced by the numbered markers in
@@ -50,7 +50,7 @@ Agents never emit or execute code.
 \subsection{Layer 4: Policy Gate}
 The context $c$ of Section~\ref{sec:problem} is assembled by the system, not by the agent, and is
 attached to each proposal before it is evaluated by four Rego policy packs. Two of them are the rate
-limit of Eq.~\eqref{eq:rate} and the cost budget of Eq.~\eqref{eq:budget}; the third approves a
+limit of \eqref{eq:rate} and the cost budget of \eqref{eq:budget}; the third approves a
 rollback only when a prior version exists, and the fourth checks schema compatibility. Any of the four
 verdicts (allow, deny, escalate, allow-and-notify) can come back, and if the policy engine is
 unreachable the proposal is escalated, so nothing is ever allowed by default.
@@ -71,8 +71,8 @@ measured; Section~\ref{sec:sensitivity} reports how much the headline results de
 
 \subsection{Cross-Model Harness, Implemented but Not Evaluated}
 Given one scenario and a configurable list of LLM backends, the cross-model harness runs the scenario
-on each backend and records decision correctness (Eq.~\eqref{eq:decision}), latency and token use,
-which would test the base paper's model-independence claim directly. It is covered by unit tests, but
+on each backend and records decision correctness~\eqref{eq:decision}, latency and token use,
+which would test the base paper's model-independence claim~\cite{kirubakaran2025governing} directly. It is covered by unit tests, but
 no sweep over real provider models was run or recorded in this campaign, and the paper therefore
 contains no results from it.
 

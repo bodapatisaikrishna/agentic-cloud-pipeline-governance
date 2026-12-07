@@ -25,7 +25,7 @@ our measurements raise; we have not yet measured whether it works.
 
 \subsection{The Manual-Intervention Mechanism Is Measured, Not Explained}
 Section~\ref{sec:results} shows that \texttt{full} and \texttt{recovery\_only} raise manual
-interventions compared with \texttt{baseline}, which contradicts the base paper. The measurement is
+interventions compared with \texttt{baseline}, which contradicts the base paper~\cite{kirubakaran2025governing}. The measurement is
 straightforward: the metric counts rows in the
 \texttt{telemetry.\allowbreak manual\_\allowbreak interventions} table, and every configuration writes
 to that table. Why the count rises is a separate question, and we have not answered it. Possible explanations include a fault that remains open and is escalated again on successive ticks,
@@ -65,7 +65,7 @@ evidence from a paired design. \emph{Detection-clock asymmetry.} Non-agent confi
 injection by construction, whereas agent configurations start the MTTR clock only when the monitoring
 agent flags the fault (Section~\ref{sec:problem}). The agents' recovery times therefore omit a
 detection interval that the non-agent figures include, which favors the agents in every MTTR
-comparison. \emph{Cost measurement.} The metered term of Eq.~\eqref{eq:cost} is integrated between two
+comparison. \emph{Cost measurement.} The metered term of \eqref{eq:cost} is integrated between two
 resource samples per run, which spans the 300\,s control loop for agent configurations but only a few
 seconds for non-agent ones. In addition, the Airflow pool size and the streaming-worker target carry
 over from one run to the next because the campaign never reset them. Cost comparisons therefore rest
@@ -85,11 +85,11 @@ automatic.
 \subsubsection{Evidence Gaps}
 Two components described in Section~\ref{sec:system} are implemented but not evaluated, and a third
 gap lies within a contribution that is otherwise evaluated. \emph{Cross-model generalization.} The
-harness that could test the base paper's claim of model independence is unit-tested, but its live
+harness that could test the base paper's claim of model independence~\cite{kirubakaran2025governing} is unit-tested, but its live
 sweep against real provider models has not been run, so nothing here is evidence for or against that
 claim. \emph{The trust core.} Graduated autonomy, the kill switch, and the blast-radius cap are
 implemented and unit-tested, but every configuration ran in one fixed mode, so no mode transition or
-kill-switch-to-halt latency was measured. \emph{Cost.} Internally the cost model of Eq.~\eqref{eq:cost} splits compute from
+kill-switch-to-halt latency was measured. \emph{Cost.} Internally the cost model of \eqref{eq:cost} splits compute from
 storage, but the per-run data we committed store only the total, and the metered term carries the
 confound described above.
 

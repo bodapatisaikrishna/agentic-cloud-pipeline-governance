@@ -79,9 +79,9 @@ separately. AIOpsLab~\cite{chen2025aiopslab} grades cloud agents on detection, l
 mitigation rather than on latency alone, while OpenSec~\cite{barnes2026opensec} found frontier models
 to be good at noticing incidents but poorly calibrated in how they respond, with false-positive
 containment-action rates of 82.5\% and 45\% for two current models. Our correct-mitigation metric
-(Eq.~\eqref{eq:decision}, Section~\ref{sec:method}) follows the same reasoning.
+\eqref{eq:decision} (Section~\ref{sec:method}) follows the same reasoning.
 
-The base paper describes the GPT, Claude and Gemini model families as interchangeable backends but
+The base paper~\cite{kirubakaran2025governing} describes the GPT, Claude and Gemini model families as interchangeable backends but
 reports no results that compare them. Work in other settings gives reason for doubt.
 Sanna~\cite{sanna2025crossllm} found a 43.4-point drop in accuracy when a behavioral backdoor detector
 was evaluated across six production LLMs instead of in-distribution. Zhang
@@ -101,7 +101,7 @@ score intervals~\cite{wilson1927} for proportions near one, where the normal app
 to a zero-width interval.
 
 \subsection{Positioning}
-The base paper presents policy-bounded agentic control as its advantage over unconstrained LLM-driven
+The base paper~\cite{kirubakaran2025governing} presents policy-bounded agentic control as its advantage over unconstrained LLM-driven
 automation. However, it asserts that the bound holds without testing it against an adversary, offers
 no cross-model results for its claim of model independence, and compares only against static
 orchestration. We test the bound adversarially, compare against explicit, idealized non-LLM

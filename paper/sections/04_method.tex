@@ -18,7 +18,7 @@ Item & Setting \\
 \midrule
 Host & One Apple M2 machine (arm64), 8 cores, 8\,GB memory, macOS 15.7.2; runs are strictly sequential \\
 Software & Docker 29.6.1; PostgreSQL 16.6; Redpanda v24.2.18; Apache Airflow 2.10.5 (Python 3.11); OPA 0.68.0 \\
-Batch data & Downscaled TPC-DS-derived synthetic fact table, 20{,}000 rows \\
+Batch data & Downscaled TPC-DS-derived~\cite{poess2002tpcds} synthetic fact table, 20{,}000 rows \\
 Live model & Reasoning agents: \texttt{nvidia/nemotron-3-ultra-550b-a55b}; monitoring: \texttt{nvidia/nemotron-3-super-120b-a12b}; hosted OpenAI-compatible endpoint, temperature 0 \\
 LLM budget & \NBudgetCalls{} calls and \NBudgetTokens{} tokens per run \\
 Timing & 120\,s warm-up, 300\,s control loop, 5\,s settle; control tick 2\,s (default 15\,s) \\
@@ -81,9 +81,9 @@ rate-limit episode degrade every later identical snapshot (Section~\ref{sec:less
 failures are therefore no longer cached, and the degraded count is tracked separately.
 
 \subsection{Metrics}
-We report the five metrics defined in Section~\ref{sec:problem}: mean time to recovery (MTTR,
-Eq.~\eqref{eq:mttr}), operational cost under a disclosed model (Eq.~\eqref{eq:cost}), manual
-interventions, data freshness, and \emph{decision correctness} (Eq.~\eqref{eq:decision}). Every
+We report the five metrics defined in Section~\ref{sec:problem}: mean time to recovery (MTTR)
+\eqref{eq:mttr}, operational cost under a disclosed model~\eqref{eq:cost}, manual
+interventions, data freshness, and \emph{decision correctness}~\eqref{eq:decision}. Every
 configuration writes its manual interventions as rows of one shared telemetry table, which is where
 they are counted, and freshness is read from the same telemetry as a lag in seconds.
 
@@ -91,20 +91,20 @@ they are counted, and freshness is read from the same telemetry as a lag in seco
 The seed of each run is $\mathrm{sha256}(\texttt{config:scenario:replicate}) \bmod 2^{32}$. Because the
 configuration name is part of the hash, two runs that share a (scenario, replicate) index but differ
 in configuration draw different fault and human-latency randomness. They are matched in name only, so
-the samples are treated as independent and the rank-sum test is the primary test, with the signed-rank
-test on the matched index retained only for continuity with an earlier analysis. Each manifest line
+the samples are treated as independent and the rank-sum test~\cite{mann1947} is the primary test, with the signed-rank
+test~\cite{wilcoxon1945} on the matched index retained only for continuity with an earlier analysis. Each manifest line
 stores the profile and model mode, the model identifiers (never credentials), the timings, the
 human-latency and provisioning parameters, the budgets, and the code revision together with a flag for
 uncommitted changes to the experiment code; runs whose provenance differs are not merged by the
 analysis unless an explicit, documented override is supplied.
 
 \subsection{Statistics}
-We report medians with interquartile ranges, together with bootstrap 95\% intervals for medians and
-for differences between medians. Each Cliff's $\delta$ is reported with its own bootstrap interval and
+We report medians with interquartile ranges, together with bootstrap~\cite{efron1979} 95\% intervals for medians and
+for differences between medians. Each Cliff's $\delta$~\cite{cliff1993} is reported with its own bootstrap interval and
 read against the conventional thresholds: $|\delta|<0.147$ negligible, $0.147$--$0.33$ small,
-$0.33$--$0.474$ medium, and $\geq 0.474$ large~\cite{cliff1993}. Mann--Whitney $U$ tests are
-Holm-corrected across the full family of comparisons, and proportions are given with Wilson
-intervals. All comparisons in Section~\ref{sec:results} are exploratory. The campaign was designed and
+$0.33$--$0.474$ medium, and $\geq 0.474$ large~\cite{romano2006ordinal}. Mann--Whitney $U$ tests~\cite{mann1947} are
+Holm-corrected~\cite{holm1979} across the full family of comparisons, and proportions are given with Wilson
+intervals~\cite{wilson1927}. All comparisons in Section~\ref{sec:results} are exploratory. The campaign was designed and
 run before any individual comparison was written up, and it was not pre-registered as a confirmatory
 study.
 
