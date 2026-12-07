@@ -54,7 +54,8 @@ Figures~\ref{fig:mttr} and~\ref{fig:effects} show the underlying distributions a
 ($\Delta=\NDiffMttrSFull{}$\,s, $\NRelpctMttrSFull{}$\%, Cliff's $\delta=\NDeltaMttrSFull{}$,
 $p_{\mathrm{Holm}}\NPHolmMttrSFull{}$) and cost from \NCostBaselineMedian{} to \NCostFullMedian{}
 units ($\NRelpctCostUnitsFull{}$\%, $\delta=\NDeltaCostUnitsFull{}$,
-$p_{\mathrm{Holm}}\NPHolmCostUnitsFull{}$). Both effects are significant, but the MTTR reduction is far
+$p_{\mathrm{Holm}}\NPHolmCostUnitsFull{}$). Both effects are significant, and neither interval in
+Fig.~\ref{fig:effects} crosses zero, but the MTTR reduction is far
 smaller than the one the mock evaluation of the same configuration produces
 (Section~\ref{sec:livemock}). Most of it is also an artifact of the simulated engineer, which
 rewarded repeated escalation (Section~\ref{sec:humanartifact}). This caveat applies to every MTTR
@@ -69,7 +70,7 @@ scenarios but above it in \texttt{ingress\_burst} (\NCostScenFullIngressBurst{} 
 \NCostScenBaselineIngressBurst{} units). Second, agent configurations that do not right-size cost far
 more than \texttt{baseline} in the pooled data: \texttt{monitor\_only} and \texttt{recovery\_only} by
 \NRelpctCostUnitsMonitorOnly{}\% and \NRelpctCostUnitsRecoveryOnly{}\%, and \texttt{schema\_only} by
-\NRelpctCostUnitsSchemaOnly{}\% (Table~\ref{tab:effects}). Because these configurations hold the same static allocation as
+\NRelpctCostUnitsSchemaOnly{}\% (Table~\ref{tab:effects}, Fig.~\ref{fig:effects}). Because these configurations hold the same static allocation as
 \texttt{baseline}, the excess lies entirely in the metered compute term, and it is largely an
 artifact of how that term is measured (Section~\ref{sec:limitations}). Resources are sampled once
 before injection and once after the settle, so an agent configuration meters compute over its full
@@ -153,7 +154,7 @@ Table~\ref{tab:scenarios} and Fig.~\ref{fig:scenarios} break MTTR down by config
 scenario. No single configuration dominates every fault type. \texttt{optimization\_only} is the
 fastest configuration on \texttt{ingress\_burst} but is slower than \texttt{baseline} on
 \texttt{schema\_drift}, a fault on which its only non-monitoring agent has no lever, and
-\texttt{schema\_only} shows the mirror-image pattern. This is the pattern a single-agent ablation
+\texttt{schema\_only} shows the mirror-image pattern (Fig.~\ref{fig:scenarios}). This is the pattern a single-agent ablation
 should produce: the agent helps where it owns the fault and is inert, or pure overhead, elsewhere. It
 also cautions against treating any single scenario's result as a configuration's typical behavior.
 
