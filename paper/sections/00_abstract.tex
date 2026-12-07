@@ -12,14 +12,13 @@ also \emph{increases} manual interventions by \NRelpctManualInterventionsFull{}\
 non-LLM baselines with fixed modelled latencies recover faster still, changing MTTR by
 \NRelpctMttrSRuleBased{}\% and \NRelpctMttrSAutoscale{}\%. When the same \texttt{full} configuration
 runs under a deterministic mock instead of the live model, recovery time falls to
-\NLiveVsMockMttrSMock{}\,s, about three orders of magnitude below the live figure, and the
+\NLiveVsMockMttrSMock{}\,s, about three orders of magnitude lower, and the
 correct-mitigation score rises from \NDeltaDecisionCorrectFull{} to \NLiveVsMockDecisionCorrectMock{}.
-A mock evaluation and a live evaluation of the same system therefore support different conclusions.
+Mock and live evaluations of the same system therefore support different conclusions.
 Graded against an oracle independent of the policy code, a generated adversarial corpus of
 $\NAdversarialCases{}$ cases yields containment $\geq\NAdversarialWilsonLo{}$, but only after two
-contract-layer gaps it exposed were fixed. The evidence is bounded by a single host,
-synthetic data with injected faults, a simulated on-call engineer, one live model family, and
-baselines that are modelled rather than deployed.
+contract-layer gaps it exposed were fixed. The evidence is limited to one host, synthetic
+data, a simulated on-call engineer, one live model family, and modelled baselines.
 \end{abstract}
 
 \begin{IEEEkeywords}
