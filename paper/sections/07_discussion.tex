@@ -79,7 +79,8 @@ whereas a non-agent responder files one per fault (Section~\ref{sec:problem}). T
 human. \emph{Cost measurement.} The metered term of \eqref{eq:cost} is integrated between two
 resource samples per run, which spans the 300\,s control loop for agent configurations but only a few
 seconds for non-agent ones. In addition, the Airflow pool size and the streaming-worker target carry
-over from one run to the next because the campaign never reset them. Cost comparisons therefore rest
+over from one run to the next because the campaign never reset them, and the arms ran in a fixed
+order, so each run's metered cost depends on what ran before it. Cost comparisons therefore rest
 mainly on the provisioning term, an assumption whose break-even point Section~\ref{sec:sensitivity}
 reports, and the metered part should not be read as a like-for-like measurement.
 

@@ -15,7 +15,7 @@ import pandas as pd
 
 from acde.analysis import paper_stats as ps
 from acde.analysis import stats
-from acde.analysis.paper_v2 import verdict
+from acde.analysis.paper_v2 import BINARY_METRICS, verdict
 
 _DIGITS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]
 METRIC_NAME = {
@@ -171,11 +171,13 @@ def effects_table(rows: Sequence[dict[str, Any]]) -> str:
 
 
 def live_mock_table(rows: Sequence[dict[str, Any]]) -> str:
+    """Live vs mock per metric: medians, except a binary metric's rate (its mean)."""
     out = [
         [
-            tex(METRIC_NAME.get(r["metric"], r["metric"])),
-            fnum(r["median_treat"]),
-            fnum(r["median_control"]),
+            tex(METRIC_NAME.get(r["metric"], r["metric"]))
+            + (" (rate)" if r["metric"] in BINARY_METRICS else ""),
+            fnum(r["mean_treat"] if r["metric"] in BINARY_METRICS else r["median_treat"]),
+            fnum(r["mean_control"] if r["metric"] in BINARY_METRICS else r["median_control"]),
             _delta_cell(r),
             fp(r["p_holm"]),
         ]

@@ -167,3 +167,13 @@ def test_mttr_decomposition_needs_latency():
     nums = Numbers()
     rob.mttr_decomposition_numbers(nums, pd.DataFrame(rows), [])
     assert nums.defs == {}
+
+
+def test_mode_split_numbers():
+    prim = pd.DataFrame(_rows("autoscale", "mttr_s", [20.0] * 10 + [380.0] * 10))
+    nums = Numbers()
+    rob.mode_split_numbers(nums, prim, ["autoscale", "ghost"])
+    assert nums.defs["NSelfResolvedAutoscale"] == "10"
+    assert nums.defs["NMttrSelfResolvedAutoscale"] == "20.0"
+    assert nums.defs["NSelfResolvedGhost"] == "0"
+    assert "NMttrSelfResolvedGhost" not in nums.defs

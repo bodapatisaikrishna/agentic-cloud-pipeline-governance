@@ -175,3 +175,17 @@ def mttr_decomposition_numbers(
         if r["metric"] == "mttr_s" and r["config"] == config:
             nums.add(fnum(r["median_diff"]), "LiveVsMock", "mttr_s", "diff")
             nums.add(f"{r['cliffs_delta']:.2f}", "LiveVsMock", "mttr_s", "delta")
+
+
+def mode_split_numbers(nums: Numbers, prim: pd.DataFrame, configs: Sequence[str]) -> None:
+    """Count and median MTTR of each configuration's self-resolved runs (round-3 review, M-R3-7).
+
+    Configurations that resolve some faults themselves and hand the rest to the human have a
+    bimodal MTTR whose pooled median can fall between the modes; the human-resolved mode is in
+    ``v2.human_draw_check``.
+    """
+    for cfg in configs:
+        vals = [v for v in ps._values(prim, cfg, "mttr_s") if v < sens.HUMAN_RESOLVED_MIN_S]
+        nums.add(len(vals), "selfResolved", cfg)
+        if vals:
+            nums.add(fnum(stats.median(vals)), "mttrSelfResolved", cfg)

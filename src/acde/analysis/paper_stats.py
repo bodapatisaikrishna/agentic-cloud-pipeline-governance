@@ -11,7 +11,7 @@ stratification, LLM accounting, and the live-vs-mock comparison of the same conf
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -247,23 +247,35 @@ def live_vs_mock(
     seed: int = 0,
     n_resamples: int = 2000,
     paired: bool = False,
+    scenarios: Mapping[str, Collection[str]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Live-LLM ``config`` vs its mock-LLM twin: the paper's mock-vs-live divergence, measured."""
+    """Live-LLM ``config`` vs its mock-LLM twin: the paper's mock-vs-live divergence, measured.
+
+    ``scenarios`` restricts a metric to the listed scenarios (e.g. freshness, which is zero by
+    definition where the fault does not delay data). Each row also carries both arms' means, for
+    binary metrics whose median is uninformative.
+    """
     live = df[(df["arm"] == "live") & (df["config"] == config)]
     mock = df[(df["arm"] == "mock") & (df["config"] == config)]
     rows = []
     for metric in metrics:
-        t = [float(v) for v in live[live["metric"] == metric]["value"].dropna()]
-        c = [float(v) for v in mock[mock["metric"] == metric]["value"].dropna()]
+        lv, mk = live[live["metric"] == metric], mock[mock["metric"] == metric]
+        if scenarios and metric in scenarios:
+            lv = lv[lv["scenario"].isin(scenarios[metric])]
+            mk = mk[mk["scenario"].isin(scenarios[metric])]
+        t = [float(v) for v in lv["value"].dropna()]
+        c = [float(v) for v in mk["value"].dropna()]
         if t and c:
             rows.append(
                 {
                     "metric": metric,
                     "config": config,
+                    "mean_treat": sum(t) / len(t),
+                    "mean_control": sum(c) / len(c),
                     **compare_samples(
                         t,
                         c,
-                        _matched(live, mock, metric),
+                        _matched(lv, mk, metric),
                         seed=seed,
                         n_resamples=n_resamples,
                         paired=paired,
@@ -272,6 +284,12 @@ def live_vs_mock(
             )
     _holm(rows)
     return rows
+
+
+def nonzero_scenarios(df: pd.DataFrame, metric: str, config: str = "full") -> list[str]:
+    """Scenarios in which ``metric`` is non-zero in some run of ``config`` (any arm)."""
+    sel = df[(df["metric"] == metric) & (df["config"] == config) & (df["value"] != 0)]
+    return sorted(str(s) for s in sel["scenario"].unique())
 
 
 def per_scenario_medians(df: pd.DataFrame, metric: str, configs: Sequence[str]) -> pd.DataFrame:

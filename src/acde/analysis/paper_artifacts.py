@@ -91,11 +91,9 @@ def _headline_numbers(
             nums.add(true_minus(f"{r['relative_change_pct']:.0f}"), "relpct", *tag)
             nums.add(f"{abs(r['relative_change_pct']):.0f}", "relpctAbs", *tag)
     for r in lvm:
-        nums.add(fnum(r["median_treat"]), "LiveVsMock", r["metric"], "live")
-        nums.add(fnum(r["median_control"]), "LiveVsMock", r["metric"], "mock")
-        if r["median_treat"] > 0 and r["median_control"] > 0:
-            ratio = r["median_treat"] / r["median_control"]
-            nums.add(f"{ratio:.0f}", "LiveVsMock", r["metric"], "ratio")
+        stat = "mean" if r["metric"] in v2.BINARY_METRICS else "median"
+        nums.add(fnum(r[f"{stat}_treat"]), "LiveVsMock", r["metric"], "live")
+        nums.add(fnum(r[f"{stat}_control"]), "LiveVsMock", r["metric"], "mock")
     hl = report["human_latency"]
     nums.add(fnum(hl["baseline_median_mttr_s"]), "baselineMttr")
     for cfg, v in hl["per_config"].items():
@@ -212,7 +210,13 @@ def build(
     prim = ps.primary(df)
     configs = [c for c in ALL_CONFIGS if c in set(prim["config"])]
     comps = ps.compare_to_baseline(df, EFFECT_METRICS, configs, seed=seed, n_resamples=n_resamples)
-    lvm = ps.live_vs_mock(df, (*EFFECT_METRICS, "freshness_s"), seed=seed, n_resamples=n_resamples)
+    lvm = ps.live_vs_mock(
+        df,
+        (*EFFECT_METRICS, "freshness_s"),
+        seed=seed,
+        n_resamples=n_resamples,
+        scenarios={"freshness_s": ps.nonzero_scenarios(df, "freshness_s")},
+    )
     agent_cfgs = [c for c in configs if ((prim["config"] == c) & (prim["arm"] == "live")).any()]
     acct = ps.llm_accounting(df, agent_cfgs)
     scen = ps.per_scenario_medians(prim, "mttr_s", configs)
@@ -225,6 +229,8 @@ def build(
     nums.add(len(problems), "provenanceProblems")
     nums.add(int(params.human_median_s), "humanMedian")
     nums.add(params.human_sigma, "humanSigma")
+    nums.add(f"{params.static_units:g}", "staticUnits")
+    nums.add(f"{params.rightsized_units:g}", "rightsizedUnits")
     _usage_numbers(nums, df, prov)
     cost_scen = ps.per_scenario_medians(prim, "cost_units", configs)
     for cfg in ("baseline", "full"):
@@ -241,6 +247,7 @@ def build(
     rob.usage_numbers(nums, prim, agent_cfgs)
     rob.cost_split_numbers(nums, prim, configs, params)
     rob.mttr_decomposition_numbers(nums, prim, lvm)
+    rob.mode_split_numbers(nums, prim, configs)
 
     files: dict[str, str] = {
         "tab_main.tex": main_table(prim, configs),

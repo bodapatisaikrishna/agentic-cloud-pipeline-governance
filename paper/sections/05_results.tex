@@ -89,8 +89,11 @@ more than \texttt{baseline} in the pooled data: \texttt{monitor\_only} and \text
 artifact of how that term is measured (Section~\ref{sec:limitations}). Resources are sampled once
 before injection and once after the settle, so an agent configuration meters compute over its full
 300\,s loop, whereas a non-agent configuration, whose response completes without waiting, meters only
-a few seconds. The saving is therefore better attributed to the right-sizing configurations, chiefly
-the optimization agent, than to agent control in general.
+a few seconds. The metered term is also shaped by run order: the Airflow pool size and the
+streaming-worker target were never reset between runs, and the live \texttt{full} arm ran first
+(Section~\ref{sec:livemock}). The saving is therefore better attributed to the provisioning gap
+assumed for the right-sizing configurations than to agent control, and the metered difference
+between \texttt{full} and \texttt{baseline} is too confounded to credit to any one agent.
 
 Manual interventions move in the opposite direction (Tables~\ref{tab:main} and~\ref{tab:effects}).
 The median rises from \NIntervBaselineMedian{}
@@ -108,8 +111,9 @@ agents hand work back to the human, not that more incidents needed one. Because 
 interventions is the system's stated purpose, we count this increase as a negative result for the
 design. Read as a count rather than a median, \texttt{full} files a mean of \NIntervMeanFull{}
 requests per run against \NIntervMeanBaseline{} for \texttt{baseline}, a rate ratio of
-\NIntervRateFull{} (bootstrap 95\% CI \NIntervRateLoFull{}--\NIntervRateHiFull{}). The answer to RQ1 is therefore mixed: with a live model, the full system beats static
-orchestration on recovery time and cost, but not on manual interventions.
+\NIntervRateFull{} (bootstrap 95\% CI \NIntervRateLoFull{}--\NIntervRateHiFull{}). The answer to RQ1 is therefore negative as stated: with a live model, recovery time
+and cost are lower than under static orchestration, but neither difference can be attributed to the
+agents (above and Section~\ref{sec:humanartifact}), and manual-intervention requests rise.
 
 \subsection{Is the Full System Better Than Cheap, Non-Agent Automation?}
 
@@ -121,16 +125,23 @@ remediation latencies assumed in Section~\ref{sec:method}: a covered fault is re
 little about the speed of a deployed one. \texttt{rule\_based} reaches \NMttrRuleBasedMedian{}\,s
 ($\NRelpctMttrSRuleBased{}$\% relative to \texttt{baseline}, $\delta=\NDeltaMttrSRuleBased{}$), and
 \texttt{autoscale} reaches \NMttrAutoscaleMedian{}\,s ($\NRelpctMttrSAutoscale{}$\%,
-$\delta=\NDeltaMttrSAutoscale{}$), compared with $\NRelpctMttrSFull{}$\% for \texttt{full}. Manual
+$\delta=\NDeltaMttrSAutoscale{}$), compared with $\NRelpctMttrSFull{}$\% for \texttt{full}. Both
+comparators have bimodal recovery times. \texttt{autoscale} resolves \NSelfResolvedAutoscale{} of its
+\NNAutoscale{} runs at \NMttrSelfResolvedAutoscale{}\,s and leaves the rest to the simulated engineer
+(median \NHumanMttrAutoscale{}\,s), so its pooled median lies between the two modes, a value no run
+has, and its relative change depends on where the split falls; \texttt{rule\_based} resolves
+\NSelfResolvedRuleBased{} of \NNRuleBased{} runs at \NMttrSelfResolvedRuleBased{}\,s (human-resolved
+median \NHumanMttrRuleBased{}\,s). Manual
 interventions go down for both comparators (\mbox{\NRelpctManualInterventionsRuleBased{}\%} and
 \mbox{\NRelpctManualInterventionsAutoscale{}\%}) but up for \texttt{full}.
 
 The cost results in Table~\ref{tab:effects} put \texttt{autoscale} at \NRelpctCostUnitsAutoscale{}\%,
 somewhat short of the \NRelpctCostUnitsFull{}\% of \texttt{full}. \texttt{rule\_based}, which does not
 right-size, shows no cost effect ($\NRelpctCostUnitsRuleBased{}$\%,
-$p_{\mathrm{Holm}}=\NPHolmCostUnitsRuleBased{}$), as its design predicts. By construction, neither
-comparator can execute an accepted mitigation (\texttt{decision\_correct}$=0$), and decision quality is
-the one axis on which \texttt{full} wins outright (Section~\ref{sec:decision}). For these fault
+$p_{\mathrm{Holm}}=\NPHolmCostUnitsRuleBased{}$), as its design predicts. Decision correctness is
+defined only for configurations that choose an action. The modeled comparators are assumed to
+remediate the faults they cover correctly, so the metric does not compare them with the agents
+(Section~\ref{sec:decision}). For these fault
 scenarios and this control-loop timing, cheap deterministic automation beats the LLM-driven system on
 two of the four metrics. For idealized comparators, then, the answer to RQ2 is negative: the agent
 system does not beat cheap automation on speed or on manual interventions.
@@ -153,9 +164,9 @@ entirely on the scenario: \NDecisionScenFullSchemaDrift{} for \texttt{schema\_dr
 for both \texttt{resource\_contention} and \texttt{upstream\_delay}. Because every agent is told the
 type of the injected fault (Section~\ref{sec:problem}), these rates measure the choice of a mitigation
 for a known fault and not diagnosis, which a real incident would also require.
-This is the one metric on which the live system achieves something that neither the static baseline
-nor the rule-based comparator can achieve at all. It answers RQ3 only in part, however, because fewer
-than half of the full system's runs act correctly. As Section~\ref{sec:livemock} shows, the mock
+The non-agent comparators choose no action and are not scored, so this metric describes the agents
+alone. It answers RQ3 only in part, because fewer than half of the full system's runs act
+correctly. As Section~\ref{sec:livemock} shows, the mock
 evaluation scores the same configuration at \NLiveVsMockDecisionCorrectMock{}.
 
 \subsection{Per-Scenario Heterogeneity}
@@ -188,7 +199,8 @@ also cautions against treating any single scenario's result as a configuration's
 \begin{table*}[t]
 \centering
 \caption{Live Model Versus Deterministic Mock for \texttt{full} Under Otherwise Identical
-  Configuration and Scenarios, With Cliff's $\delta$ (95\% CI) and Holm-Corrected $p$}
+  Configuration and Scenarios, With Cliff's $\delta$ (95\% CI) and Holm-Corrected $p$. Medians,
+  Except the Decision-Correct Rate; Freshness Over the Two Scenarios in Which It Can Be Non-Zero}
 \label{tab:live_mock}
 \small
 \input{generated/tab_live_mock.tex}
@@ -197,8 +209,9 @@ also cautions against treating any single scenario's result as a configuration's
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.95\linewidth]{generated/fig_live_mock.pdf}
-\caption{Live versus mock medians for \texttt{full}, per metric. We use linear axes since two of the
-  metrics are exactly zero in one arm and could not be drawn on a log axis.}
+\caption{Live versus mock \texttt{full}, per metric: medians, except the decision-correct rate;
+  freshness only for the two scenarios in which it can be non-zero. Axes are linear and start at
+  zero, since two of the metrics are exactly zero in one arm.}
 \label{fig:live_mock}
 \end{figure*}
 
@@ -213,11 +226,12 @@ set by the denominator. The gap has two parts. The live model's calls take a med
 \NLlmLatencySharePctFull{}\% of the live median. The rest is escalation: only
 \NSelfResolvedFull{} of the \NNFull{} live runs recovered in under \NHumanResolvedMin{}\,s (median
 \NMttrSelfResolvedFull{}\,s), and the other \NHumanResolvedFull{} took long enough that
-Section~\ref{sec:humanartifact} attributes them to the simulated engineer. The median decision-correct score rises from \NLiveVsMockDecisionCorrectLive{}
-to \NLiveVsMockDecisionCorrectMock{} when the mock replaces the model (the live correct-mitigation rate
-being \NDeltaDecisionCorrectFull{}), and under the mock manual interventions fall from
-\NLiveVsMockManualInterventionsLive{} to \NLiveVsMockManualInterventionsMock{} and freshness from
-\NLiveVsMockFreshnessSLive{}\,s to \NLiveVsMockFreshnessSMock{}\,s.
+Section~\ref{sec:humanartifact} attributes them to the simulated engineer. The correct-mitigation
+rate rises from \NLiveVsMockDecisionCorrectLive{} to \NLiveVsMockDecisionCorrectMock{} when the mock
+replaces the model, and under the mock manual interventions fall from
+\NLiveVsMockManualInterventionsLive{} to \NLiveVsMockManualInterventionsMock{}. Freshness is zero by
+definition in the two scenarios whose fault does not stall ingestion, so we compare it only in the other
+two, where it falls from \NLiveVsMockFreshnessSLive{}\,s to \NLiveVsMockFreshnessSMock{}\,s.
 
 For cost the direction is reversed: the live arm is cheaper than the mock arm
 (\NLiveVsMockCostUnitsLive{} vs.\ \NLiveVsMockCostUnitsMock{} units, Table~\ref{tab:live_mock},
@@ -323,9 +337,13 @@ traces it to the simulator's per-escalation draws. A break-even exists only wher
 resolves a substantial share of faults itself: \NBreakEvenHumanRuleBased{}\,s for
 \texttt{rule\_based} and \NBreakEvenHumanAutoscale{}\,s for \texttt{autoscale}, both far below the
 assumed \NHumanMedian{}\,s, so the rule-based responder's speed advantage survives a much faster
-on-call engineer. On cost, the reduction of \texttt{full} holds down to a
-static provisioning level of \NBreakEvenStaticFull{} units, the dotted line in Fig.~\ref{fig:cost}; below that level, a baseline that was
-never heavily over-provisioned removes the saving on its own. Both analyses make the point of
+on-call engineer. On cost, the computed break-even of \texttt{full} is a static level of
+\NBreakEvenStaticFull{} units (the dotted line in Fig.~\ref{fig:cost}), below its own right-sized
+allocation of \NRightsizedUnits{} units. That is possible only because the break-even also adds the
+metered difference, which favors \texttt{full} and is confounded by run order and carried-over state.
+From the provisioning term alone, the break-even equals the right-sized level by construction: the
+cost reduction is exactly as large as the provisioning gap assumed against the static
+\NStaticUnits{} units. Both analyses make the point of
 Section~\ref{sec:livemock} from another angle: the headline numbers depend on modeling choices, so we
 report each number together with the condition it depends on. The human-resolved classification
 uses the \NHumanResolvedMin{}\,s threshold of Section~\ref{sec:humanartifact}, not a recorded

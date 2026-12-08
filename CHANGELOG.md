@@ -16,6 +16,11 @@ per phase, `v1.0.0` at Phase 9.
   power-of-ten budget comparisons; minimal `opa eval` reproduction), contract-layer row and corpus
   composition in Table VIII, pre-fix ungraded categories reported, new Supplementary Section S-II
   with the three other tables (D-112, M-R3-2, M-R3-3).
+- Reporting fixes (M-R3-4 to M-R3-7): RQ1 answered as negative, decision correctness undefined
+  for the non-agent comparators, cost saving attributed to the provisioning gap with run order as
+  a confound, static break-even below the right-sized level explained, bimodal comparator MTTRs
+  reported per mode, freshness compared only where it can be non-zero, decision shown as a rate,
+  Fig. 5 redrawn as separate points on zero-based axes.
 
 ### Paper (reviewer points closed without new runs)
 - Scenario-stratified permutation tests for all 28 comparisons (all verdicts hold), manual

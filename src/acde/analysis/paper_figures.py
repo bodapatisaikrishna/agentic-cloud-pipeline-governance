@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 from acde.analysis import sensitivity as sens
+from acde.analysis.paper_v2 import BINARY_METRICS
 
 # Okabe-Ito
 BLUE, ORANGE, GREEN, VERMILION, GREY = "#0072B2", "#E69F00", "#009E73", "#D55E00", "#666666"
@@ -168,15 +169,17 @@ def cost_sensitivity(sweep: Sequence[dict[str, float]], breakeven: float | None,
 
 
 def live_mock_comparison(rows: Sequence[dict[str, Any]], out: Path) -> None:
-    """Live vs. mock ``full``, one small panel per metric: a dumbbell from mock to live, annotated.
+    """Live vs. mock ``full``, one small panel per metric: two separate points, annotated.
 
-    Linear (not log) axes per panel deliberately -- several metrics here are exactly 0 for one arm
-    (manual interventions, decision correct), which a shared log axis cannot represent.
+    Mock and live are categories, so the points are not joined by a line. Every metric is
+    non-negative, so each axis starts at zero; a binary metric is shown as its rate (mean), since
+    its median is only ever 0 or 1. Linear axes, since several metrics are exactly 0 in one arm.
     """
     fig, axes = plt.subplots(1, len(rows), figsize=(6.4, 2.0), squeeze=False)
     for ax, r in zip(axes[0], rows, strict=True):
-        live, mock = r["median_treat"], r["median_control"]
-        ax.plot([0, 1], [mock, live], color=GREY, linewidth=1.0, zorder=1)
+        binary = r["metric"] in BINARY_METRICS
+        live = r["mean_treat"] if binary else r["median_treat"]
+        mock = r["mean_control"] if binary else r["median_control"]
         ax.scatter([0], [mock], color=ORANGE, s=26, zorder=2, label="Mock")
         ax.scatter([1], [live], color=BLUE, s=26, zorder=2, label="Live")
         for x, v in ((0, mock), (1, live)):
@@ -188,12 +191,13 @@ def live_mock_comparison(rows: Sequence[dict[str, Any]], out: Path) -> None:
                 ha="center",
                 fontsize=6,
             )
-        pad = max(abs(live), abs(mock), 1e-6) * 0.35
-        ax.set_ylim(min(live, mock) - pad, max(live, mock) + pad)
-        ax.set_xlim(-0.4, 1.4)
+        top = 1.0 if binary else max(live, mock, 1e-6)
+        ax.set_ylim(0, top * 1.3)
+        ax.set_xlim(-0.6, 1.6)
         ax.set_xticks([0, 1])
         ax.set_xticklabels(["Mock", "Live"], fontsize=6.5)
-        ax.set_title(_METRIC_LABEL.get(r["metric"], r["metric"]), fontsize=6.8)
+        label = _METRIC_LABEL.get(r["metric"], r["metric"])
+        ax.set_title(label + (" (rate)" if binary else ""), fontsize=6.8)
         ax.tick_params(axis="y", labelsize=6)
     _save(fig, out)
 

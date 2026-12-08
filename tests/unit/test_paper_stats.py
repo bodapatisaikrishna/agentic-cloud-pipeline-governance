@@ -134,6 +134,20 @@ class TestCompare:
         assert mttr["median_treat"] > 30 and mttr["median_control"] < 1  # live >> mock
         assert mttr["significant"]
 
+    def test_live_vs_mock_restricts_scenarios_and_reports_means(self):
+        df = pd.DataFrame(
+            _rows("full", "live", "freshness_s", [0.0] * 10 + [200.0] * 10)
+            + _rows("full", "mock", "freshness_s", [0.0] * 10 + [0.3] * 10)
+        )
+        assert ps.nonzero_scenarios(df, "freshness_s") == ["upstream_delay"]
+        pooled = ps.live_vs_mock(df, ["freshness_s"], n_resamples=50)[0]
+        only = ps.live_vs_mock(
+            df, ["freshness_s"], n_resamples=50, scenarios={"freshness_s": ["upstream_delay"]}
+        )[0]
+        assert pooled["median_treat"] == 100.0  # midpoint between the zero and non-zero modes
+        assert only["median_treat"] == 200.0 and only["median_control"] == pytest.approx(0.3)
+        assert only["mean_treat"] == 200.0 and only["n_treat"] == 10
+
     def test_deterministic_under_seed(self):
         a = ps.compare_to_baseline(_frame(), ["mttr_s"], ["full"], seed=3, n_resamples=100)
         b = ps.compare_to_baseline(_frame(), ["mttr_s"], ["full"], seed=3, n_resamples=100)
