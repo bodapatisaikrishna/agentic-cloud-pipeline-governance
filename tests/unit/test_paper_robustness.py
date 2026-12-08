@@ -112,3 +112,27 @@ def test_cost_split_numbers():
     assert nums.defs["NCostProvisioningFull"] == "45.0"
     assert nums.defs["NCostMeteredMedianFull"] == "10.0"
     assert "NCostProvisioningRuleBased" not in nums.defs
+
+
+def test_mttr_decomposition_numbers():
+    mttrs = [30.0, 40.0, 200.0, 250.0, 300.0]
+    rows = [
+        {"run_id": f"r{i}", "config": "full", "arm": "live", "metric": m, "value": v}
+        for i, t in enumerate(mttrs)
+        for m, v in (("mttr_s", t), ("llm_latency_s", 10.0 + i))
+    ]
+    lvm = [{"metric": "mttr_s", "config": "full", "median_diff": 199.8, "cliffs_delta": 0.81}]
+    nums = Numbers()
+    rob.mttr_decomposition_numbers(nums, pd.DataFrame(rows), lvm)
+    assert nums.defs["NLlmLatencyMedianFull"] == "12.0"
+    assert nums.defs["NLlmLatencySharePctFull"] == "6"  # 12 / 200
+    assert nums.defs["NSelfResolvedFull"] == "2"
+    assert nums.defs["NMttrSelfResolvedFull"] == "35.0"
+    assert nums.defs["NLiveVsMockMttrSDelta"] == "0.81"
+
+
+def test_mttr_decomposition_needs_latency():
+    rows = [{"run_id": "r", "config": "full", "arm": "live", "metric": "mttr_s", "value": 1.0}]
+    nums = Numbers()
+    rob.mttr_decomposition_numbers(nums, pd.DataFrame(rows), [])
+    assert nums.defs == {}

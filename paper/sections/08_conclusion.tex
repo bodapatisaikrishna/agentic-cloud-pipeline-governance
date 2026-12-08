@@ -10,9 +10,10 @@ rather than at a verified recovery; it lowers cost by more than claimed, but alm
 an assumed provisioning gap; and it increases manual interventions, while two idealized non-LLM
 comparators recover faster still. In our judgment the most important result is about the
 evaluation rather than the design. Run along the same code path with the same configuration, a
-deterministic mock and a live model led to quite different conclusions, with recovery times about
-three orders of magnitude apart and a perfect correct-mitigation score under the mock that the live
-model did not come close to, even though it was told which fault had occurred. Because our mock is an
+deterministic mock and a live model led to quite different conclusions, with median recovery times
+of \NLiveVsMockMttrSMock{}\,s and \NLiveVsMockMttrSLive{}\,s, a gap set mostly by escalation to the
+simulated engineer rather than by model latency, and a perfect correct-mitigation score under the
+mock that the live model did not come close to, even though it was told which fault had occurred. Because our mock is an
 oracle-like rule table, that gap is an upper bound on what a mock can hide, not a typical value. Our other simplifications
 (the fault label in the input, the first-allowed-action clock, and the late start of the agents'
 detection clock) all favor the live agents, so the shortfalls of the live system against the mock and

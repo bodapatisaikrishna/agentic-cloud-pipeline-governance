@@ -9,6 +9,9 @@ per phase, `v1.0.0` at Phase 9.
 - Human break-even now rescales each configuration's human-resolved runs as well as the
   baseline's (D-111, C-R3-1): `full`, `monitor_only`, `recovery_only` and `schema_only` have no
   break-even; Table VII gains a human-resolved share column, Fig. 6 is recomputed.
+- Live-vs-mock MTTR reported as a difference with Cliff's delta and decomposed into model
+  latency (median 15 s per run) and escalation to the simulated engineer; the 1,219x ratio and the
+  "absence of model calls" reading are removed (M-R3-1).
 
 ### Paper (reviewer points closed without new runs)
 - Scenario-stratified permutation tests for all 28 comparisons (all verdicts hold), manual

@@ -1,24 +1,26 @@
 \begin{abstract}
 A recent proposal governs cloud data pipelines with four policy-gated LLM agents and reports
 large gains over static orchestration without saying which model-in-the-loop condition produced
-them. We implement the system and evaluate it with a live remote language model in a
-\NRunsTotal{}-run campaign that crosses four injected fault scenarios with eight configurations: three
-non-agent comparators, the full system, and four single-agent ablations. The full
+them. We implement the system and evaluate it with a live remote LLM in a \NRunsTotal{}-run
+campaign crossing four injected faults with eight configurations, including three non-agent
+comparators and four single-agent ablations. The full
 system reduces mean time to recovery (MTTR) by \NRelpctAbsMttrSFull{}\% and cost by
 \NRelpctAbsCostUnitsFull{}\% relative to static orchestration, but neither is a clean agent effect: an
 assumed provisioning gap accounts for most of the cost change, and most of the MTTR change traces to
-a flaw we later found in the simulated on-call engineer. It also
+a flaw in the simulated on-call engineer. It also
 \emph{raises} median manual-intervention requests per run from \NIntervBaselineMedianShort{}
 to \NIntervFullMedianShort{}, and two idealized
 non-LLM baselines recover faster still. Although each agent is told the injected fault type, the
 live model chooses an accepted mitigation in only \NDecisionCorrectCountFull{} of \NNFull{} runs. A
-deterministic mock that maps each fault type to its accepted mitigation scores
-\NLiveVsMockDecisionCorrectMock{} and recovers in \NLiveVsMockMttrSMock{}\,s, about three orders of
-magnitude faster, so an oracle-like mock supports conclusions that the live system does not.
+deterministic mock mapping each fault type to its accepted mitigation scores
+\NLiveVsMockDecisionCorrectMock{} and recovers in \NLiveVsMockMttrSMock{}\,s against
+\NLiveVsMockMttrSLive{}\,s live, a gap set mostly by escalation to the simulated engineer, not by
+model latency (median \NLlmLatencyMedianFull{}\,s per run). Such a mock supports conclusions the
+live system does not.
 Graded against an oracle independent of the policy code, a generated adversarial corpus of
 $\NAdversarialCases{}$ cases yields containment $\geq\NAdversarialWilsonLo{}$, but only after two
 contract-layer gaps it exposed were fixed. The evidence is limited to one host, synthetic
-data, a simulated on-call engineer, one live model family, and modeled baselines.
+data, a simulated engineer, one model family, and modeled baselines.
 \end{abstract}
 
 \begin{IEEEkeywords}

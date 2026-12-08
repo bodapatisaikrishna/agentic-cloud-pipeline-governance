@@ -239,6 +239,7 @@ def build(
     rob.count_numbers(nums, prim, configs, seed=seed, n_resamples=n_resamples)
     rob.usage_numbers(nums, prim, agent_cfgs)
     rob.cost_split_numbers(nums, prim, configs, params)
+    rob.mttr_decomposition_numbers(nums, prim, lvm)
 
     files: dict[str, str] = {
         "tab_main.tex": main_table(prim, configs),

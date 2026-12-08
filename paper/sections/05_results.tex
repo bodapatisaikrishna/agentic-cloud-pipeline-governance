@@ -205,8 +205,15 @@ also cautions against treating any single scenario's result as a configuration's
 In Table~\ref{tab:live_mock} and Fig.~\ref{fig:live_mock}, \texttt{full} is compared under two
 conditions that differ only in the model, the live model of arm A and the deterministic mock of arm C.
 With the live model the median MTTR is \NLiveVsMockMttrSLive{}\,s, against \NLiveVsMockMttrSMock{}\,s
-under the mock, which gives a divergence ratio $R_{\mathrm{MTTR}}=\NLiveVsMockMttrSRatio{}$
-\eqref{eq:ratio} (Fig.~\ref{fig:live_mock}). The median decision-correct score rises from \NLiveVsMockDecisionCorrectLive{}
+under the mock, a difference of \NLiveVsMockMttrSDiff{}\,s (Cliff's
+$\delta=\NLiveVsMockMttrSDelta{}$, Fig.~\ref{fig:live_mock}). We do not report the ratio
+$R_{\mathrm{MTTR}}$ of \eqref{eq:ratio}, since with the mock's median this close to zero it would be
+set by the denominator. The gap has two parts. The live model's calls take a median of
+\NLlmLatencyMedianFull{}\,s per run (at most \NLlmLatencyMaxFull{}\,s), about
+\NLlmLatencySharePctFull{}\% of the live median. The rest is escalation: only
+\NSelfResolvedFull{} of the \NNFull{} live runs recovered in under \NHumanResolvedMin{}\,s (median
+\NMttrSelfResolvedFull{}\,s), and the other \NHumanResolvedFull{} took long enough that
+Section~\ref{sec:humanartifact} attributes them to the simulated engineer. The median decision-correct score rises from \NLiveVsMockDecisionCorrectLive{}
 to \NLiveVsMockDecisionCorrectMock{} when the mock replaces the model (the live correct-mitigation rate
 being \NDeltaDecisionCorrectFull{}), and under the mock manual interventions fall from
 \NLiveVsMockManualInterventionsLive{} to \NLiveVsMockManualInterventionsMock{} and freshness from
@@ -228,9 +235,10 @@ what the model changes, and we do not read it that way.
 These results answer RQ4, with one qualification about the mock itself. Our mock reads the
 injected fault type and returns the action we chose for that fault, without model latency
 (Section~\ref{sec:method}), so its perfect decision score holds by construction and its sub-second
-MTTR reflects the absence of model calls. The ratio $R_{\mathrm{MTTR}}$ therefore measures how far the
-live system falls short of an oracle-like stand-in; a mock with model-like latency or errors would
-diverge less, and we did not run one. Even so, the mock evaluation is not a noisier or scaled-down
+MTTR is one correct action with no model call. The MTTR gap therefore measures, above all, how often
+the live agents leave the fault to the human, not how long the model takes: a mock with model-like
+latency but the mock's decisions would still recover within seconds, while one with model-like errors
+would diverge less. We ran neither. Even so, the mock evaluation is not a noisier or scaled-down
 version of the live one. On recovery time and decision quality it is a categorically different and
 far more flattering experiment, and the earlier results in this section should be read with that in
 mind. We cannot tell

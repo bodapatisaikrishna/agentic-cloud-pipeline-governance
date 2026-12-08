@@ -79,8 +79,11 @@ define the divergence ratio as
   \label{eq:ratio}
 \end{equation}
 Reporting $\tilde{x}_{\mathrm{mock}}$ as the system's performance is valid only when $R_x$ in
-\eqref{eq:ratio} is close to one. Section~\ref{sec:livemock} measures $R_x$ for each metric, which
-answers RQ4 of Section~\ref{sec:intro}.
+\eqref{eq:ratio} is close to one. When $\tilde{x}_{\mathrm{mock}}$ is near zero, $R_x$ is set by
+the denominator rather than by the live system, so for such metrics we report the difference
+$\tilde{x}_{\mathrm{live}}-\tilde{x}_{\mathrm{mock}}$ and Cliff's $\delta$ instead.
+Section~\ref{sec:livemock} measures the divergence for each metric, which answers RQ4 of
+Section~\ref{sec:intro}.
 
 \subsection{Threat Model}
 The adversary controls only its own proposal $a$. The context $c$, the policy engine, and the executor

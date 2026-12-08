@@ -137,3 +137,34 @@ def cost_split_numbers(
         if metered:
             nums.add(fnum(stats.median(metered)), "costMeteredMedian", cfg)
             nums.add(fnum(params.provisioning(cfg)), "costProvisioning", cfg)
+
+
+def mttr_decomposition_numbers(
+    nums: Numbers, prim: pd.DataFrame, lvm: Sequence[dict[str, Any]], config: str = "full"
+) -> None:
+    """What the live-vs-mock MTTR gap is made of (round-3 review, M-R3-1).
+
+    The mock has no model latency, so the ratio of the two medians is often read as the cost of
+    model calls. The per-run model latency, and the split of live runs into self-resolved and
+    human-resolved (D-106 proxy), show how much of the live median each part can explain. The gap
+    is also reported as a difference, which, unlike the ratio, does not explode as the mock's
+    near-zero median shrinks.
+    """
+    live = prim[(prim["config"] == config) & (prim["arm"] == "live")]
+    wide = live.pivot_table(index="run_id", columns="metric", values="value", aggfunc="first")
+    if wide.empty or "mttr_s" not in wide or "llm_latency_s" not in wide:
+        return
+    mttr, latency = wide["mttr_s"], wide["llm_latency_s"]
+    self_resolved = mttr[mttr < sens.HUMAN_RESOLVED_MIN_S]
+    nums.add(fnum(float(latency.median())), "llmLatencyMedian", config)
+    nums.add(fnum(float(latency.max())), "llmLatencyMax", config)
+    nums.add(
+        f"{100 * float(latency.median()) / float(mttr.median()):.0f}", "llmLatencySharePct", config
+    )
+    nums.add(len(self_resolved), "selfResolved", config)
+    if len(self_resolved):
+        nums.add(fnum(float(self_resolved.median())), "mttrSelfResolved", config)
+    for r in lvm:
+        if r["metric"] == "mttr_s" and r["config"] == config:
+            nums.add(fnum(r["median_diff"]), "LiveVsMock", "mttr_s", "diff")
+            nums.add(f"{r['cliffs_delta']:.2f}", "LiveVsMock", "mttr_s", "delta")

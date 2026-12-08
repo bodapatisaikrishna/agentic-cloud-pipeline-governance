@@ -45,8 +45,10 @@ We implement the system and ask five research questions.
 \end{enumerate}
 
 RQ4 has the largest consequences. We ran the same \texttt{full} configuration under a deterministic
-mock and under a real, remote model. The two runs disagree by roughly three orders of magnitude on
-recovery time, and they also disagree on whether the executed mitigation was correct
+mock and under a real, remote model. Their median recovery times differ by
+\NLiveVsMockMttrSDiff{}\,s, mostly because the live agents leave the fault to the simulated
+engineer rather than because model calls are slow, and they also disagree on whether the executed
+mitigation was correct
 (Section~\ref{sec:livemock}). Our mock is a rule table that maps each injected fault type to an
 accepted mitigation without model latency, so the size of the gap is specific to it: it marks how far
 the live system falls short of an oracle-like stand-in, not how far every mock would diverge. A
