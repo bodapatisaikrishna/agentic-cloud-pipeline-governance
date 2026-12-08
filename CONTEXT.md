@@ -36,7 +36,7 @@ arXiv:2512.23737, *"Governing Cloud Data Pipelines with Agentic AI"* (Kirubakara
 
 ## 3. The paper (main active work)
 
-**Title:** *Mock Versus Live: An Independent Evaluation of a Policy-Gated Multi-Agent Design for Cloud Data-Pipeline Governance*
+**Title:** *Does the Mock Tell the Truth? A Live Evaluation of Policy-Gated LLM Agents for Cloud Data-Pipeline Governance*
 
 **Central thesis:** the same system run through the same code path produces very different results
 under a deterministic **mock** LLM than under a **live** LLM. A mock evaluation therefore cannot
