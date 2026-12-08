@@ -17,8 +17,8 @@ weighed) is recorded in the accompanying artifact.
 Orchestrators such as Airflow, Prefect and Dagster are execution engines: they schedule and retry
 tasks and raise alerts, but they have no way to reason about a failure that nobody planned for. That
 does not make simple automation weak. Google's Autopilot~\cite{rzadca2020autopilot}, for instance,
-is a heuristic autoscaler without any LLM and manages a large share of Google's fleet, so a baseline
-of this kind is a fair point of comparison rather than a strawman. Real pipelines fail for 41 documented reasons~\cite{foidl2024datapipeline},
+is an autoscaler that uses no LLM and manages a large share of Google's fleet, so a baseline
+of this kind is a fair point of comparison rather than a strawman. Foidl et al. identify 41 influencing factors in real pipeline failures~\cite{foidl2024datapipeline},
 and comparing an agent system only with static orchestration says nothing about whether it handles
 those failures better than cheap automation would. In our runs, two idealized heuristic baselines beat
 the full agent system on both recovery time and manual interventions (Section~\ref{sec:results}).
@@ -33,13 +33,13 @@ multi-agent incident-management system running at Lenovo, suggests that industry
 way.
 
 \subsection{Evaluation Validity for LLM Agents}
-Our central finding is that a mock and a live evaluation of the same system diverge by orders of
-magnitude (Section~\ref{sec:livemock}). This finding belongs to a growing literature on the
+Our central finding is that a mock and a live evaluation of the same system diverge sharply
+(Section~\ref{sec:livemock}). This finding belongs to a growing literature on the
 sim-to-real gap for LLM agents. The closest theoretical framing~\cite{liu2026simtoreal} decomposes the
 gap into observation, action, transition, and reward mismatches within a unified MDP view of
-foundation-model agents. Empirical studies point the same way. LLM-simulated users have been found to
-be ``excessively cooperative'' and to inflate agent success relative to grounded real-user
-data~\cite{zhu2026realusersim}, and agent reliability drops when the same agents move from clean
+foundation-model agents. Empirical studies point the same way. Grounding simulated users in real-user
+behavior, instead of using cooperative LLM simulators, lowers measured agent task success by a mean
+of 3.2\% to 3.5\%~\cite{zhu2026realusersim}, and agent reliability drops when the same agents move from clean
 benchmark conditions to production-like stress such as task perturbation, tool faults, and rate
 limiting~\cite{gupta2026reliabilitybench}. TheAgentCompany~\cite{xu2024agentcompany}, a high-fidelity
 simulated workplace, finds that even its best agent completes only about 30\% of consequential tasks,
@@ -51,7 +51,7 @@ comparison of one system through one code path.
 
 \subsection{Graduated Autonomy and Runtime Policy}
 The trust core described in Section~\ref{sec:system}, with its shadow, approval, and autonomous modes,
-a durable kill switch, and a blast-radius cap, builds on the game-theoretic treatment of shutdown
+a durable kill switch, and a blast-radius cap, is motivated by the game-theoretic treatment of shutdown
 incentives~\cite{hadfieldmenell2016offswitch}. A related framework~\cite{zheng2026separating} expresses
 the same idea in governance terms by separating an agent's \emph{permitted} autonomy level from its
 \emph{capability} level, and it demonstrates the separation on an enterprise data-engineering agent
@@ -62,8 +62,8 @@ case is that the policy, not the model, bounds what can happen, and that case is
 policy's behavior on inputs its authors did not consider. One critique~\cite{joshi2026deontic} argues
 that Rego-style languages are not expressive enough for agentic governance, and our adversarial corpus
 (Section~\ref{sec:results}) tests that concern empirically. ActGov~\cite{zhang2026actgov} validates
-every proposed tool call against an SMT-verified policy engine before execution, which is functionally
-the same per-action gate that our \texttt{ProposedAction} contract and OPA policies implement.
+every proposed tool call before execution against a policy set whose construction is checked with an
+SMT solver; the runtime check is functionally the same per-action gate that our \texttt{ProposedAction} contract and OPA policies implement.
 
 \subsection{Adversarial Evaluation}
 A policy bound that is asserted has not thereby been tested. Among extensible benchmarks,
@@ -86,8 +86,8 @@ reports no results that compare them. Work in other settings gives reason for do
 Sanna~\cite{sanna2025crossllm} found a 43.4-point drop in accuracy when a behavioral backdoor detector
 was evaluated across six production LLMs instead of in-distribution. Zhang
 et al.~\cite{zhang2026towardagentic} gave agents identical input and still saw their behavior change
-with model version, open or closed weights, serving provider, and system prompt; whether the weights
-had been released predicted behavior better than which model it was. We built the cross-model harness
+with model version, open or closed weights, serving provider, and system prompt; the variation aligned
+with whether the weights were released more than with the access surface. We built the cross-model harness
 of Section~\ref{sec:system} to test this claim, but did not run its live sweep in this campaign
 (Section~\ref{sec:discussion}).
 

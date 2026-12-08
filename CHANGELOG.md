@@ -21,6 +21,11 @@ per phase, `v1.0.0` at Phase 9.
   a confound, static break-even below the right-sized level explained, bimodal comparator MTTRs
   reported per mode, freshness compared only where it can be non-zero, decision shown as a rate,
   Fig. 5 redrawn as separate points on zero-based axes.
+- Minor round-3 points: call-accurate accounting, scoped mock-transfer claims, MTTR label and
+  t_r for human-closed faults defined, negative budget noted, related-work attributions corrected
+  against the sources (RealUserSim, ActGov, Zhang et al., off-switch game, Autopilot), Foidl et
+  al. wording unified, Wilcoxon pages and Autopilot article number fixed, stratified permutation
+  test cited (Good 2005).
 
 ### Paper (reviewer points closed without new runs)
 - Scenario-stratified permutation tests for all 28 comparisons (all verdicts hold), manual

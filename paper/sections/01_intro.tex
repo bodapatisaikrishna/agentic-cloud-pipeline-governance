@@ -2,7 +2,7 @@
 
 In practice, the failures that stop a data pipeline tend to be ordinary ones: a column changes type upstream, a source goes quiet, a co-tenant
 takes the compute the pipeline needs, or a burst of ingress exceeds capacity. Foidl et al. counted 41
-separate factors behind quality and reliability failures in real pipelines~\cite{foidl2024datapipeline}.
+influencing factors behind quality and reliability failures in real pipelines~\cite{foidl2024datapipeline}.
 The usual fix is still a person on call, and much of the recovery time is simply the time that person
 needs to respond. Large language model (LLM) agents could cut this loop short. Several agent systems
 for cloud incidents already run in production~\cite{chen2024rcacopilot,wang2023rcagent,luo2025opsagent},
@@ -52,7 +52,7 @@ mitigation was correct
 (Section~\ref{sec:livemock}). Our mock is a rule table that maps each injected fault type to an
 accepted mitigation without model latency, so the size of the gap is specific to it: it marks how far
 the live system falls short of an oracle-like stand-in, not how far every mock would diverge. A
-governance claim drawn from such a mock does not transfer to the system an operator actually runs. The same caution applies to the other results in
+governance claim drawn from such a mock need not transfer to the system an operator actually runs. The same caution applies to the other results in
 this paper: an evaluation that relies on the mock's near-zero latency, or on a cost model that assumes
 away the provisioning gap, reports gains that a live deployment does not deliver.
 
@@ -60,7 +60,7 @@ We count a contribution only if this campaign both implements and measures it. F
 \begin{enumerate}
   \item \textbf{A live-model evaluation} of eight configurations (three non-agent comparators, the
     full system, and four single-agent ablations) across four injected fault scenarios. The campaign
-    comprises \NRunsTotal{} runs with per-run provenance and billing-accurate LLM accounting
+    comprises \NRunsTotal{} runs with per-run provenance and call-accurate LLM accounting
     (Section~\ref{sec:method}).
   \item \textbf{Explicit non-LLM baselines and a decision-quality metric.} A rule-based responder and
     a threshold autoscaler, each modeled with a fixed remediation latency, run through the same

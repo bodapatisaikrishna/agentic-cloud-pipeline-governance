@@ -33,7 +33,8 @@ the cost policy only if the condition in \eqref{eq:budget} holds:
   m \le 0 \quad \text{or} \quad m \le B.
   \label{eq:budget}
 \end{equation}
-A scale-down, whose marginal cost is non-positive, therefore always passes. Rollback is permitted only
+The first condition is not redundant, because the remaining budget $B$ can be negative once the
+budget is exhausted; a scale-down, whose marginal cost is non-positive, therefore always passes. Rollback is permitted only
 when $v$ holds, and a schema change is permitted only when $\kappa$ is backward-compatible.
 Section~\ref{sec:system} describes all four policy packs.
 
@@ -45,6 +46,8 @@ Each run injects a single fault. Its recovery time, cost, and decision correctne
   C(r) &= C_{\mathrm{meas}}(r) + \rho_c\, u_\pi\, T_h, \label{eq:cost}\\
   D(r) &= \mathbf{1}\bigl[\text{executed mitigation} \in \mathcal{A}^{*}(f)\bigr]. \label{eq:decision}
 \end{align}
+Equation~\eqref{eq:mttr} is a per-run time to recovery; following the base paper we keep the label
+MTTR, and the values we report are its median over runs.
 Here $C_{\mathrm{meas}}$ is the metered compute and storage cost, with compute priced at
 $\rho_c = 0.05$ per unit-second and storage at 0.01 per GB-hour (the committed per-run data store only
 the metered total, so storage is not reported separately); $u_\pi$ is the allocation that
@@ -58,7 +61,9 @@ For an agent configuration, $t_r$ is the moment at which the gate allows and the
 remediating action of the recovery agent, a scaling action of the optimization agent on a load
 fault, or a containment or mapping action of the schema agent on schema drift. The harness does not check afterwards that the data plane has recovered, and the action need
 not be an accepted one under~\eqref{eq:decision}; for agents,~\eqref{eq:mttr} therefore measures the
-time to the first allowed remediating action rather than a verified recovery. Like the base
+time to the first allowed remediating action rather than a verified recovery. If the simulated
+engineer closes the fault first, $t_r$ is that resolution time, which can fall after the 300\,s
+control loop because the simulator keeps running until the fault is closed. Like the base
 paper~\cite{kirubakaran2025governing}, \eqref{eq:mttr} measures recovery from detection. In the non-agent
 configurations a fixed monitor stamps detection at injection, $t_d = t_f$, so their MTTR also covers
 the detection interval. In an agent configuration the clock starts only when the monitoring agent
