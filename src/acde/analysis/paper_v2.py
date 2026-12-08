@@ -19,6 +19,7 @@ import pandas as pd
 
 from acde.analysis import paper_stats as ps
 from acde.analysis import stats
+from acde.analysis.sensitivity import HUMAN_RESOLVED_MIN_S
 
 # v2 primary outcomes (preregistration §3), in table order.
 V2_PRIMARY = ("mttr_injection_s", "escalated_incidents", "cost_units", "decision_correct")
@@ -27,9 +28,6 @@ COST_TERMS = ("cost_compute_units", "cost_storage_units", "cost_provisioning_uni
 MARGINS_ABS = {"mttr_injection_s": 30.0, "escalated_incidents": 0.5, "decision_correct": 0.1}
 COST_MARGIN_REL = 0.10
 BINARY_METRICS = frozenset({"decision_correct"})
-# A v1 run whose MTTR is at least this long was resolved by the simulated human: even the fastest
-# of six lognormal(360 s, 0.5) draws falls below it with probability about 0.001 (D-106).
-HUMAN_RESOLVED_MIN_S = 60.0
 
 
 def _by_scenario(df: pd.DataFrame, config: str, metric: str) -> dict[str, list[float]]:

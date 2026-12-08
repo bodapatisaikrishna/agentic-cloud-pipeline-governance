@@ -2768,3 +2768,24 @@ so experiment code (everything under `CODE_PATHS`) is frozen at commit `b46602e`
 until the v2 campaign is complete. Any later change there means re-running the LLM-free arms
 (no API cost, about 19 hours). The two mock runs started at `87e7926` were moved to
 `results/_aborted-v2-free-20261030/` with the earlier two.
+
+## D-111 — Human break-even rescales the automation's human-resolved runs too
+
+**Decision.** `sensitivity.break_even_human_median` and `win_probability` now rescale, with the
+assumed human median, every run of an automated configuration whose MTTR is at least 60 s (the
+D-106 human-resolved proxy), not only the baseline's. The break-even is found by bisection on the
+ratio of the two medians, which is non-increasing in the median. When the configuration is faster
+at every median in 1 s to 10 h, the function returns `None` ("no break-even"), and the paper
+reports the scale-invariant MTTR ratio instead.
+
+**Why.** The round-3 review (C-R3-1) showed that the old closed form
+`m* = median · MTTR_auto / MTTR_baseline` held the automation's MTTR fixed, which is wrong for
+configurations the human mostly resolves (91% of `full` runs; 100% of `monitor_only`,
+`recovery_only` and `schema_only`). It reported break-evens such as 342 s for `monitor_only`,
+which never resolves a fault itself.
+
+**Alternatives.** (1) Export the recorded `resolution` column and classify on it (rejected for now:
+it is not in the committed v1 export, and adding it means touching frozen code); (2) report
+break-evens only for `rule_based` and `autoscale` (kept as the reading, but the table still lists
+every configuration with "none" where applicable). **Limit.** The 60 s proxy misclassifies any
+self-resolved run slower than 60 s; the paper states this.

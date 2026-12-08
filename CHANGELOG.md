@@ -5,6 +5,11 @@ per phase, `v1.0.0` at Phase 9.
 
 ## [Unreleased]
 
+### Paper (round-3 review, no new runs)
+- Human break-even now rescales each configuration's human-resolved runs as well as the
+  baseline's (D-111, C-R3-1): `full`, `monitor_only`, `recovery_only` and `schema_only` have no
+  break-even; Table VII gains a human-resolved share column, Fig. 6 is recomputed.
+
 ### Paper (reviewer points closed without new runs)
 - Scenario-stratified permutation tests for all 28 comparisons (all verdicts hold), manual
   interventions as mean requests and a rate ratio, cost split into metered and provisioning terms,

@@ -8,10 +8,14 @@ re-simulation -- so the paper can state exactly where each claim flips instead o
 robustness.
 
 Human latency is a **scale family**: ``sample_latency`` draws ``exp(ln(median) + sigma * Z)`` from a
-seeded generator, i.e. ``median * exp(sigma * Z)`` with ``Z`` fixed by the seed. Every all-human
-outcome (the baseline's MTTR) therefore scales *exactly* linearly with the median, which gives a
-closed-form break-even (:func:`break_even_human_median`); ``tests/unit/test_sensitivity.py``
-verifies the linearity against the real sampler rather than assuming it.
+seeded generator, i.e. ``median * exp(sigma * Z)`` with ``Z`` fixed by the seed. Every outcome
+the human resolves therefore scales *exactly* linearly with the median;
+``tests/unit/test_sensitivity.py`` verifies the linearity against the real sampler. That holds
+for the baseline *and* for every run of an automated configuration that the human closed, so the
+break-even (:func:`break_even_human_median`) scales both sides: a configuration's human-resolved
+runs (MTTR >= :data:`HUMAN_RESOLVED_MIN_S`, the D-106 proxy) move with the median and only its
+self-resolved runs stay fixed. A configuration the human resolves in most runs has no break-even:
+its MTTR ratio to the baseline is the same at every median (round-3 review, C-R3-1).
 """
 
 from __future__ import annotations
@@ -28,6 +32,12 @@ import pandas as pd
 from scipy import stats as scipy_stats
 
 from acde.analysis import stats
+
+# A v1 run whose MTTR is at least this long was resolved by the simulated human: even the fastest
+# of six lognormal(360 s, 0.5) draws falls below it with probability about 0.001 (D-106).
+HUMAN_RESOLVED_MIN_S = 60.0
+# Search range for the human break-even (s); outside it the answer is reported as "none".
+BREAK_EVEN_RANGE_S = (1.0, 36000.0)
 
 
 @dataclass(frozen=True)
@@ -92,29 +102,75 @@ class ModelParams:
 # --- human-latency sensitivity --------------------------------------------------------------------
 
 
-def break_even_human_median(mttr_auto: float, mttr_baseline: float, median_s: float) -> float:
-    """Human median latency at which the baseline's MTTR equals the automation's.
+def scale_human_runs(
+    mttrs: Sequence[float],
+    median_s: float,
+    ref_median_s: float,
+    threshold_s: float = HUMAN_RESOLVED_MIN_S,
+) -> list[float]:
+    """MTTRs re-expressed at human median ``median_s``: human-resolved runs scale, others stay."""
+    factor = median_s / ref_median_s
+    return [t * factor if t >= threshold_s else t for t in mttrs]
 
-    Baseline MTTR is all-human, so it scales linearly with the median (scale family): at median
-    ``m`` it is ``mttr_baseline * m / median_s``. Solving ``that == mttr_auto`` gives
-    ``m* = median_s * mttr_auto / mttr_baseline``. Automation is faster whenever the true human
-    median exceeds ``m*``; ``m* < median_s`` means the claim survives a *faster* human.
+
+def _faster(mttrs: Sequence[float], base_median: float, m: float, ref: float) -> bool:
+    return stats.median(scale_human_runs(mttrs, m, ref)) < base_median * m / ref
+
+
+def break_even_human_median(
+    mttrs_auto: Sequence[float],
+    mttr_baseline: float,
+    median_s: float,
+    *,
+    search_range: tuple[float, float] = BREAK_EVEN_RANGE_S,
+    tol: float = 1e-3,
+) -> float | None:
+    """Lowest human median latency at which ``mttrs_auto`` still beats the all-human baseline.
+
+    The baseline's median MTTR is all-human, so at median ``m`` it is ``mttr_baseline * m /
+    median_s``. The automation's runs are rescaled with :func:`scale_human_runs`. Divided by ``m``,
+    every scaled run is constant and every fixed run decreases, so the ratio of the two medians is
+    non-increasing in ``m`` and the crossing is found by bisection on ``log m``.
+
+    Returns the crossing, ``math.inf`` if the automation is slower at every median in
+    ``search_range``, and ``None`` if it is faster at every median in the range: then its advantage
+    does not depend on how fast the human is, because the human resolves its runs too.
     """
-    if mttr_baseline <= 0:
+    if mttr_baseline <= 0 or not mttrs_auto:
         return math.inf
-    return median_s * mttr_auto / mttr_baseline
+    lo, hi = search_range
+    if _faster(mttrs_auto, mttr_baseline, lo, median_s):
+        return None
+    if not _faster(mttrs_auto, mttr_baseline, hi, median_s):
+        return math.inf
+    while hi / lo > 1.0 + tol:
+        mid = math.sqrt(lo * hi)
+        if _faster(mttrs_auto, mttr_baseline, mid, median_s):
+            hi = mid
+        else:
+            lo = mid
+    return hi
 
 
-def win_probability(mttrs: Sequence[float], median_s: float, sigma: float) -> float:
+def win_probability(
+    mttrs: Sequence[float],
+    median_s: float,
+    sigma: float,
+    *,
+    ref_median_s: float | None = None,
+) -> float:
     """P(a human would have been slower than the automation), averaged over the automation's runs.
 
     For each automation MTTR ``t`` the human latency ``L ~ LogNormal(ln median, sigma)`` exceeds it
     with probability ``1 - Phi((ln t - ln median) / sigma)``; a zero-time resolution beats any
-    human (probability 1). Unlike a comparison against one fixed baseline draw this is a smooth
-    function of *both* human parameters.
+    human (probability 1). With ``ref_median_s`` (the median the runs were recorded under), runs
+    the human resolved are first rescaled to ``median_s`` (:func:`scale_human_runs`), so their
+    term no longer depends on the median.
     """
     if not mttrs:
         return 0.0
+    if ref_median_s is not None:
+        mttrs = scale_human_runs(mttrs, median_s, ref_median_s)
     log_median = math.log(median_s)
     probs = [
         1.0 if t <= 0 else 1.0 - float(scipy_stats.norm.cdf((math.log(t) - log_median) / sigma))
@@ -124,11 +180,19 @@ def win_probability(mttrs: Sequence[float], median_s: float, sigma: float) -> fl
 
 
 def human_latency_grid(
-    mttrs: Sequence[float], medians: Sequence[float], sigmas: Sequence[float]
+    mttrs: Sequence[float],
+    medians: Sequence[float],
+    sigmas: Sequence[float],
+    *,
+    ref_median_s: float | None = None,
 ) -> list[dict[str, float]]:
     """``win_probability`` over a (median, sigma) grid."""
     return [
-        {"human_median_s": m, "human_sigma": s, "p_automation_faster": win_probability(mttrs, m, s)}
+        {
+            "human_median_s": m,
+            "human_sigma": s,
+            "p_automation_faster": win_probability(mttrs, m, s, ref_median_s=ref_median_s),
+        }
         for m in medians
         for s in sigmas
     ]
@@ -229,13 +293,15 @@ def sensitivity_report(
         vals = mttr[mttr["config"] == cfg]["value"].dropna().tolist()
         if not vals:
             continue
-        med = stats.median(vals)
         human["per_config"][cfg] = {
-            "median_mttr_s": med,
+            "median_mttr_s": stats.median(vals),
+            "human_resolved_share": sum(v >= HUMAN_RESOLVED_MIN_S for v in vals) / len(vals),
             "break_even_human_median_s": break_even_human_median(
-                med, base_med, params.human_median_s
+                vals, base_med, params.human_median_s
             ),
-            "win_probability_grid": human_latency_grid(vals, MEDIAN_GRID, SIGMA_GRID),
+            "win_probability_grid": human_latency_grid(
+                vals, MEDIAN_GRID, SIGMA_GRID, ref_median_s=params.human_median_s
+            ),
         }
     cost: dict[str, Any] = {}
     for cfg in configs:

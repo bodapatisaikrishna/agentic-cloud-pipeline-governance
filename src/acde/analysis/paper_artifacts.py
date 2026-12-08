@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -98,7 +99,13 @@ def _headline_numbers(
     hl = report["human_latency"]
     nums.add(fnum(hl["baseline_median_mttr_s"]), "baselineMttr")
     for cfg, v in hl["per_config"].items():
-        nums.add(fnum(v["break_even_human_median_s"]), "breakEvenHuman", cfg)
+        nums.add(f"{100 * v['human_resolved_share']:.0f}", "humanResolvedPct", cfg)
+        be = v["break_even_human_median_s"]
+        if be is not None and math.isfinite(be):
+            nums.add(fnum(be), "breakEvenHuman", cfg)
+        elif be is None and hl["baseline_median_mttr_s"] > 0:
+            ratio = v["median_mttr_s"] / hl["baseline_median_mttr_s"]
+            nums.add(f"{ratio:.2f}", "humanScaleRatio", cfg)
     for cfg, v in report["cost_by_config"].items():
         nums.add(fnum(v["reduction_pct_at_recorded_params"]), "costReduction", cfg)
         if v["break_even_static_units"] is not None:
@@ -259,6 +266,7 @@ def build(
         {c: ps._values(prim, c, "mttr_s") for c in configs if c != "baseline"},
         out_dir / "fig_human_sensitivity.pdf",
         sigma=params.human_sigma,
+        ref_median_s=params.human_median_s,
     )
     if report["cost_sweep_full_vs_baseline"]:
         be = report["cost_by_config"].get("full", {}).get("break_even_static_units")

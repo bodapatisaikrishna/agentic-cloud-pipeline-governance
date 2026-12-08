@@ -24,18 +24,32 @@ class TestHumanScaleFamily:
             for m in (60.0, 180.0, 720.0, 3600.0):
                 assert sample_latency(seed, key, m, 0.5) == pytest.approx(base * m / 360.0)
 
-    def test_break_even_closed_form(self):
-        # baseline 390 s at a 360 s human; automation 57 s -> wins until the human is ~52.6 s
-        assert sens.break_even_human_median(57.0, 390.0, 360.0) == pytest.approx(52.615, abs=1e-2)
-        # automation slower than the baseline -> break-even above the assumed median
-        assert sens.break_even_human_median(500.0, 390.0, 360.0) > 360.0
+    def test_break_even_closed_form_for_self_resolved_runs(self):
+        # no run reaches the human: baseline 390 s at a 360 s human, automation 57 s
+        assert sens.break_even_human_median([57.0], 390.0, 360.0) == pytest.approx(52.615, rel=1e-3)
 
     def test_break_even_actually_equates_the_mttrs(self):
-        m_star = sens.break_even_human_median(100.0, 400.0, 360.0)
-        assert 400.0 * m_star / 360.0 == pytest.approx(100.0)
+        m_star = sens.break_even_human_median([20.0, 30.0, 40.0], 400.0, 360.0)
+        assert 400.0 * m_star / 360.0 == pytest.approx(30.0, rel=1e-3)
+
+    def test_human_resolved_runs_scale_with_the_median(self):
+        assert sens.scale_human_runs([30.0, 200.0], 720.0, 360.0) == [30.0, 400.0]
+
+    def test_mostly_human_config_has_no_break_even(self):
+        """C-R3-1: if the human closes most runs, the ratio to the baseline never changes."""
+        assert sens.break_even_human_median([200.0, 250.0, 30.0], 378.0, 360.0) is None
+
+    def test_automation_slower_everywhere(self):
+        assert sens.break_even_human_median([500.0, 600.0], 390.0, 360.0) == math.inf
+
+    def test_mixed_config_crosses_once(self):
+        mttrs = [30.0] * 3 + [300.0] * 2  # median is a self-resolved run
+        m_star = sens.break_even_human_median(mttrs, 378.0, 360.0)
+        assert m_star == pytest.approx(360.0 * 30.0 / 378.0, rel=1e-3)
 
     def test_degenerate_baseline(self):
-        assert sens.break_even_human_median(1.0, 0.0, 360.0) == math.inf
+        assert sens.break_even_human_median([1.0], 0.0, 360.0) == math.inf
+        assert sens.break_even_human_median([], 378.0, 360.0) == math.inf
 
 
 class TestWinProbability:
@@ -53,6 +67,10 @@ class TestWinProbability:
         narrow = sens.win_probability([100.0], 360.0, 0.25)
         wide = sens.win_probability([100.0], 360.0, 1.0)
         assert 0.5 < wide < narrow < 1.0
+
+    def test_human_resolved_run_is_independent_of_the_median(self):
+        ps = {sens.win_probability([200.0], m, 0.5, ref_median_s=360.0) for m in (60, 360, 1200)}
+        assert max(ps) - min(ps) < 1e-12
 
     def test_empty_and_grid_shape(self):
         assert sens.win_probability([], 360.0, 0.5) == 0.0
@@ -98,7 +116,7 @@ class TestReport:
         for i in range(6):
             rows += [
                 ("baseline", "mttr_s", 390.0 + i),
-                ("full", "mttr_s", 57.0 + i),
+                ("full", "mttr_s", 40.0 + i),
                 ("baseline", "cost_units", 6.0 + P.provisioning("baseline")),
                 ("full", "cost_units", 8.0 + P.provisioning("full")),
                 ("rule_based", "mttr_s", 30.0),
@@ -110,7 +128,8 @@ class TestReport:
         rep = sens.sensitivity_report(self._frame(), P)
         assert set(rep["human_latency"]["per_config"]) == {"full", "rule_based"}
         full = rep["human_latency"]["per_config"]["full"]
-        assert full["break_even_human_median_s"] == pytest.approx(360.0 * 59.5 / 392.5, rel=1e-3)
+        assert full["break_even_human_median_s"] == pytest.approx(360.0 * 42.5 / 392.5, rel=1e-3)
+        assert full["human_resolved_share"] == 0.0
         assert len(full["win_probability_grid"]) == len(sens.MEDIAN_GRID) * len(sens.SIGMA_GRID)
         assert rep["cost_by_config"]["full"]["break_even_static_units"] is not None
         rule_based = rep["cost_by_config"]["rule_based"]

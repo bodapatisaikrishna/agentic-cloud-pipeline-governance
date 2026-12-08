@@ -173,6 +173,12 @@ the agent cannot reach it.
 \subsection{Sensitivity}
 Each sampled human latency equals $\mathrm{median}\cdot e^{\sigma Z}$ with $Z$ fixed by the seed,
 so within this scale family an outcome that the human handles alone scales exactly with the assumed
-median. After confirming this linearity on the sampler, we used it to derive in closed form, for every
-configuration, the human median below which that configuration stops beating the baseline. The cost
-analysis is a sweep over the provisioning parameters, from which the break-even point is read.
+median. We confirmed this linearity on the sampler. It applies to the baseline and also to every run
+of an automated configuration that the human closed, which we identify by an MTTR of at least
+\NHumanResolvedMin{}\,s (Section~\ref{sec:humanartifact}). To re-evaluate a configuration at another
+human median, we therefore rescale its human-resolved runs and the baseline's runs by the same factor
+and keep its self-resolved runs fixed. The ratio of the two medians is then non-increasing in the
+assumed median, and the break-even, the human median below which the configuration stops beating the
+baseline, is found by bisection. When the human closes most of a configuration's runs, the ratio is
+the same at every median and no break-even exists. The cost analysis is a sweep over the provisioning
+parameters, from which the break-even point is read.

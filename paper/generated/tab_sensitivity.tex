@@ -1,13 +1,13 @@
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
-Config & MTTR (s) & Human break-even (s) & Cost reduction (\%) & Static break-even (units) \\
+Config & MTTR (s) & Human-resolved (\%) & Human break-even (s) & Cost reduction (\%) & Static break-even \\
 \midrule
-autoscale & 52.4 & 49.9 & 47.6 & 3.00 \\
-full & 235 & 224 & 55.7 & 2.15 \\
-monitor\_only & 359 & 342 & \ensuremath{-}676 & -- \\
-optimization\_only & 267 & 254 & 51.4 & 2.60 \\
-recovery\_only & 220 & 209 & \ensuremath{-}676 & -- \\
-rule\_based & 30.0 & 28.5 & 0 & -- \\
-schema\_only & 315 & 300 & \ensuremath{-}484 & -- \\
+autoscale & 52.4 & 50 & 19.0 & 47.6 & 3.00 \\
+full & 235 & 91 & none & 55.7 & 2.15 \\
+monitor\_only & 359 & 100 & none & \ensuremath{-}676 & -- \\
+optimization\_only & 267 & 78 & 8.61 & 51.4 & 2.60 \\
+recovery\_only & 220 & 100 & none & \ensuremath{-}676 & -- \\
+rule\_based & 30.0 & 25 & 28.5 & 0 & -- \\
+schema\_only & 315 & 100 & none & \ensuremath{-}484 & -- \\
 \bottomrule
 \end{tabular}

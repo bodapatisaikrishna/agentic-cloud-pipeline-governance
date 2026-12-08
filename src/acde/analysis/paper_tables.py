@@ -6,6 +6,7 @@ its own. Every function here is pure: data in, LaTeX text out.
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Sequence
 from typing import Any
@@ -268,6 +269,15 @@ def adversarial_table(result: dict[str, Any]) -> str:
     )
 
 
+def _human_break_even_cell(value: float | None) -> str:
+    """``None``: faster at every human median (no break-even); ``inf``: never faster."""
+    if value is None:
+        return "none"
+    if math.isinf(value):
+        return "never faster"
+    return fnum(value)
+
+
 def sensitivity_table(report: dict[str, Any]) -> str:
     rows = []
     for cfg, v in report["human_latency"]["per_config"].items():
@@ -277,7 +287,8 @@ def sensitivity_table(report: dict[str, Any]) -> str:
             [
                 tex(cfg),
                 fnum(v["median_mttr_s"]),
-                fnum(v["break_even_human_median_s"]),
+                f"{100 * v['human_resolved_share']:.0f}",
+                _human_break_even_cell(v["break_even_human_median_s"]),
                 fnum(cost.get("reduction_pct_at_recorded_params")),
                 "--" if be is None else fnum(be),
             ]
@@ -286,12 +297,13 @@ def sensitivity_table(report: dict[str, Any]) -> str:
         [
             "Config",
             "MTTR (s)",
+            "Human-resolved (\\%)",
             "Human break-even (s)",
             "Cost reduction (\\%)",
-            "Static break-even (units)",
+            "Static break-even",
         ],
         rows,
-        "lrrrr",
+        "lrrrrr",
     )
 
 

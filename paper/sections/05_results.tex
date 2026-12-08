@@ -279,9 +279,10 @@ how a live agent behaves over a long incident with many distinct observations.
 
 \begin{table*}[t]
 \centering
-\caption{Closed-Form Break-Even Points: The Assumed Median Human Latency (s) and Static Provisioning
-  Level (Units) Below Which Each Configuration No Longer Beats Its Comparator. A Dash Marks a
-  Configuration That Does Not Right-Size Its Allocation, for Which No Static Break-Even Exists}
+\caption{Break-Even Points: The Assumed Median Human Latency (s) and Static Provisioning Level
+  (Units) Below Which Each Configuration No Longer Beats Its Comparator. ``None'' Marks a
+  Configuration Whose Runs the Human Mostly Resolves, So Its Ratio to the Baseline Does Not Change
+  With the Human Median. A Dash Marks a Configuration That Does Not Right-Size Its Allocation}
 \label{tab:sensitivity}
 \small
 \input{generated/tab_sensitivity.tex}
@@ -291,7 +292,8 @@ how a live agent behaves over a long incident with many distinct observations.
 \centering
 \includegraphics[width=0.75\linewidth]{generated/fig_human_sensitivity.pdf}
 \caption{Probability that automation recovers faster than the simulated human, as a function of
-  the assumed human median latency.}
+  the assumed human median latency. Runs the human resolved are rescaled with the median, so
+  configurations the human mostly resolves give nearly flat curves.}
 \label{fig:human_sensitivity}
 \end{figure*}
 
@@ -303,18 +305,23 @@ how a live agent behaves over a long incident with many distinct observations.
 \end{figure*}
 
 Table~\ref{tab:sensitivity} and Figs.~\ref{fig:human_sensitivity} and~\ref{fig:cost} present the two
-closed-form sensitivity analyses of Section~\ref{sec:method}. \texttt{full} continues to beat the
-simulated human down to a median human latency of \NBreakEvenHumanFull{}\,s, well below the assumed
-\NHumanMedian{}\,s but far above the \NBreakEvenHumanRuleBased{}\,s break-even of
-\texttt{rule\_based} (Fig.~\ref{fig:human_sensitivity}). The rule-based responder's speed advantage therefore survives a much faster
-on-call engineer than that of \texttt{full}. On cost, the reduction of \texttt{full} holds down to a
+sensitivity analyses of Section~\ref{sec:method}. The simulated human resolves
+\NHumanResolvedPctFull{}\% of \texttt{full}'s runs and all runs of \texttt{monitor\_only},
+\texttt{recovery\_only} and \texttt{schema\_only}. For these configurations no human break-even
+exists: their MTTR scales with the assumed human latency exactly as the baseline's does, so
+\texttt{full}'s median stays at \NHumanScaleRatioFull{} of the baseline's whatever the human
+median. That residual advantage does not come from automation speed; Section~\ref{sec:humanartifact}
+traces it to the simulator's per-escalation draws. A break-even exists only where the configuration
+resolves a substantial share of faults itself: \NBreakEvenHumanRuleBased{}\,s for
+\texttt{rule\_based} and \NBreakEvenHumanAutoscale{}\,s for \texttt{autoscale}, both far below the
+assumed \NHumanMedian{}\,s, so the rule-based responder's speed advantage survives a much faster
+on-call engineer. On cost, the reduction of \texttt{full} holds down to a
 static provisioning level of \NBreakEvenStaticFull{} units, the dotted line in Fig.~\ref{fig:cost}; below that level, a baseline that was
 never heavily over-provisioned removes the saving on its own. Both analyses make the point of
 Section~\ref{sec:livemock} from another angle: the headline numbers depend on modeling choices, so we
-report each number together with the condition it depends on. The human break-even points are
-computed from the same MTTRs as Table~\ref{tab:main} and therefore inherit the simulator flaw of
-Section~\ref{sec:humanartifact}; for \texttt{full} and \texttt{recovery\_only} they overstate how
-fast an engineer can be before automation stops paying off.
+report each number together with the condition it depends on. The human-resolved classification
+uses the \NHumanResolvedMin{}\,s threshold of Section~\ref{sec:humanartifact}, not a recorded
+resolution path, so a self-resolved run slower than the threshold would be misclassified.
 
 \subsection{Adversarial Containment}
 

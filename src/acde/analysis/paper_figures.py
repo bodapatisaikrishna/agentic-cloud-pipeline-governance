@@ -104,16 +104,24 @@ def effect_forest(rows: Sequence[dict[str, Any]], metrics: Sequence[str], out: P
 
 
 def human_sensitivity(
-    mttrs_by_config: Mapping[str, Sequence[float]], out: Path, sigma: float = 0.5
+    mttrs_by_config: Mapping[str, Sequence[float]],
+    out: Path,
+    sigma: float = 0.5,
+    ref_median_s: float = 360.0,
 ) -> None:
-    """P(automation faster than a human) as the assumed human median latency varies."""
+    """P(automation faster than a human) as the assumed human median latency varies.
+
+    Runs the human resolved are rescaled with the median (``sensitivity.scale_human_runs``).
+    """
     fig, ax = plt.subplots(figsize=(3.4, 2.8))
     medians = np.geomspace(20, 3600, 60)
     palette = [BLUE, ORANGE, GREEN, VERMILION, GREY, "#CC79A7", "#56B4E9"]
     for (cfg, mttrs), colour in zip(mttrs_by_config.items(), palette, strict=False):
-        curve = [sens.win_probability(mttrs, float(m), sigma) for m in medians]
+        curve = [
+            sens.win_probability(mttrs, float(m), sigma, ref_median_s=ref_median_s) for m in medians
+        ]
         ax.plot(medians, curve, label=cfg, color=colour, linewidth=1.1)
-    ax.axvline(360, color="black", linestyle=":", linewidth=0.8)
+    ax.axvline(ref_median_s, color="black", linestyle=":", linewidth=0.8)
     ax.set_xscale("log")
     ax.set_ylim(-0.02, 1.02)
     ax.set_xlabel("Assumed human median latency (s)")
