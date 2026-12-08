@@ -16,7 +16,9 @@ per phase, `v1.0.0` at Phase 9.
 - Moved to the supplement (new Sections S-III to S-V): unevaluated-component details, LLM-usage
   table and accounting/provenance details, per-scenario and cost-sweep figures.
 - Related work merged from eight subsections into four; every citation and every generated
-  number macro retained.
+  number macro retained. Two sim-to-real evaluation papers added (Seshadri et al., "Lost in
+  Simulation", arXiv:2601.17087; Gonuguntla, "The Replay Gap", arXiv:2608.08239), checked against
+  their arXiv abstracts; 35 references.
 
 ### Paper (round-3 review, no new runs)
 - Human break-even now rescales each configuration's human-resolved runs as well as the

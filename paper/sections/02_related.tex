@@ -19,8 +19,13 @@ with static orchestration alone cannot show that agents beat cheap automation.
 Our central finding belongs to the literature on the sim-to-real gap for LLM agents. One framing
 decomposes the gap into observation, action, transition, and reward mismatches~\cite{liu2026simtoreal}.
 Grounding simulated users in real-user behavior lowers measured task success by a mean of 3.2\% to
-3.5\%~\cite{zhu2026realusersim}, and agent reliability drops under production-like stress such as
-tool faults and rate limiting~\cite{gupta2026reliabilitybench}. TheAgentCompany~\cite{xu2024agentcompany}
+3.5\%~\cite{zhu2026realusersim}, and a user study on $\tau$-Bench finds that LLM-simulated users
+shift agent success rates by up to 9 percentage points across user models and miscalibrate it by task
+difficulty~\cite{seshadri2026lostinsimulation}. Replaying logged trajectories, another stand-in for
+live execution, mispredicted every success-relevant outcome of per-step model switching in forked
+live agent runs, and temperature-zero ``determinism'' depended on the serving
+configuration~\cite{gonuguntla2026replaygap}. Agent reliability also drops under production-like
+stress such as tool faults and rate limiting~\cite{gupta2026reliabilitybench}. TheAgentCompany~\cite{xu2024agentcompany}
 finds that even its best agent completes only about 30\% of consequential tasks in a high-fidelity
 simulated workplace, and a survey of more than 1{,}300 agentic benchmark
 papers~\cite{rystrom2026agentbenchmarks} finds none meeting basic procedural-validity criteria for
