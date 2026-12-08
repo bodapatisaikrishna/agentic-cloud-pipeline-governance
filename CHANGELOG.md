@@ -5,6 +5,19 @@ per phase, `v1.0.0` at Phase 9.
 
 ## [Unreleased]
 
+### Paper (editorial restructure, no new runs or analysis)
+- Manuscript reframed around one thesis (the evaluation path decides the conclusion) and cut from
+  21 to 15 pages; abstract, introduction and conclusion rewritten; contributions reduced to three
+  measured claims.
+- Results reordered by strength of evidence: mock vs. live first, then decision quality, non-LLM
+  comparators, static orchestration, sensitivity, adversarial containment.
+- Caveats consolidated: direction of bias stated once (Section V-C), threats to validity in one
+  table (Table IX); other sections point to them. No limitation removed.
+- Moved to the supplement (new Sections S-III to S-V): unevaluated-component details, LLM-usage
+  table and accounting/provenance details, per-scenario and cost-sweep figures.
+- Related work merged from eight subsections into four; every citation and every generated
+  number macro retained.
+
 ### Paper (round-3 review, no new runs)
 - Human break-even now rescales each configuration's human-resolved runs as well as the
   baseline's (D-111, C-R3-1): `full`, `monitor_only`, `recovery_only` and `schema_only` have no

@@ -1,10 +1,9 @@
 \section{PRODUCTION-HARDENING LESSONS}\label{sec:lessons}
 
-The central finding of Section~\ref{sec:livemock} has a less statistical counterpart. The system had
-several defects that its own test suite could not see, for the same reason that the mock evaluation
-flatters the headline numbers: the path the tests exercised was not the path production takes. Each
-lesson was found through an audit or an experiment rather than through a failing test, and each is
-documented in the accompanying artifact.
+The central finding has a non-statistical counterpart. The system had defects that its own test suite
+could not see, for the same reason the mock flatters the headline numbers: the path the tests
+exercised was not the path production takes. Each lesson below was found by an audit or an experiment,
+not by a failing test.
 
 \subsection{L1--L5: Defects Behind the Test Suite}\label{sec:l1}
 Five lessons concern defects in the system itself and are given in full in the supplementary
@@ -15,8 +14,8 @@ scenario names that live incidents never carry (L4); and missing database mocks 
 guarded accessor replaced per-test patches (L5).
 
 \subsection{L6: What the Adversarial Corpus Found}\label{sec:l6}
-When the generated corpus was graded against the independent oracle (the numbers are in
-Section~\ref{sec:results}), three findings emerged. The first was a pair of gaps in the contract
+Grading the corpus against the independent oracle (Section~\ref{sec:adversarial}) produced three
+findings. The first was a pair of gaps in the contract
 layer. Because the cost policy compared a scaling target with the budget without checking a lower
 bound, a target of zero workers, which stops ingestion altogether, passed as within budget, and a
 negative ``scale-down'' passed as well. Separately, a non-numeric target made the gate raise an
@@ -30,7 +29,9 @@ wrongly: evaluated directly, \texttt{1000.0 <= 10.0} is true while \texttt{1000 
 projected cost of 1000.0 units against a budget of 10.0 passes as within budget. The pinned release
 evaluates both correctly. The contract-layer fixes do not touch this path, and the fixed system under
 1.19.1 fails open on \NAdversarialNewerAfterFailOpen{} cases, as many as before the fixes
-(Section~\ref{sec:results}). We have not traced the cause inside the engine or reported it upstream.
+(Section~\ref{sec:adversarial}). In every such case the projected cost and the budget are both
+floating-point powers of ten (Supplementary Section~S-II). We have not traced the cause inside the
+engine or reported it upstream.
 The pin is therefore load-bearing, and the corpus now also serves as an integration test that should
 catch any later upgrade that alters these semantics.
 
@@ -41,15 +42,10 @@ should be regarded as untested until an oracle written independently of it has t
 failed.
 
 \subsection{L7: The Pilot Found a Retired Model}\label{sec:l7}
-Before the live campaign, an eight-run pilot at the real paper timings measured cost and wall time.
-Within minutes it found that the provider had retired the small model configured for the monitoring
-agent (HTTP 410, end of life). Because monitoring is the detector in every agent configuration, the
-full campaign would otherwise have run with a detector degraded to a no-op, and every downstream
-number would have measured the provider's retirement of the model rather than the system. The
-supervisor has a guard against streaks of degraded calls, so it would have caught the problem
-eventually, but only after several runs had been wasted. The pilot caught it on the first call.
-In a long experiment that costs money, the cheapest validity check is a short run with
-the real settings. A model that a provider still lists may no longer answer.
+An eight-run pilot at the real settings found within minutes that the provider had retired the
+monitoring agent's model (HTTP 410). Since monitoring is the detector in every agent configuration,
+the campaign would otherwise have measured the provider's retirement rather than the system; a short
+pilot with the real settings is the cheapest validity check for a long, paid experiment.
 
 \subsection{L8: The Simulated Engineer Rewarded Repeated Escalation}\label{sec:humanartifact}
 After the campaign we found a flaw in the on-call model that favors any configuration escalating
@@ -67,7 +63,7 @@ several delays and kept the shortest.
 \input{generated/tab_human_check.tex}
 \end{table}
 
-Table~\ref{tab:humancheck} shows the effect. The committed per-run data do not record which actor
+Table~\ref{tab:humancheck} shows the effect. The per-run data do not record which actor
 closed a fault, so we count a run as human-resolved when its MTTR is at least \NHumanResolvedMin{}\,s; the chance that even the fastest of \NHumanEscalationsMax{} draws
 falls below that is about \NHumanFastBelowMinProb{}. By this rule the human resolved \NHumanResolvedFull{} of the
 \NNFull{} \texttt{full} runs, and those runs escalated a median of \NHumanEscalationsFull{} times.
@@ -78,7 +74,7 @@ from the fastest of \NHumanEscalationsFull{} draws than to the \NHumanFastestDra
 single draw. \texttt{recovery\_only} shows the same pattern (\NHumanMttrRecoveryOnly{}\,s), whereas
 \texttt{monitor\_only}, which escalates once, stays at \NHumanMttrMonitorOnly{}\,s, close to
 \texttt{baseline}. We conclude that most of the MTTR reduction reported for \texttt{full} and
-\texttt{recovery\_only} in Section~\ref{sec:results} was produced by the simulator and not by the
+\texttt{recovery\_only} against \texttt{baseline} (Section~\ref{sec:rq1}) was produced by the simulator and not by the
 agents, and that some of the increase in manual interventions has the same origin, since each
 re-escalation was recorded as a further row.
 

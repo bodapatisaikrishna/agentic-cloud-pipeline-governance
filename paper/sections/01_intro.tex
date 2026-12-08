@@ -1,108 +1,82 @@
 \section{INTRODUCTION}\label{sec:intro}
 
-In practice, the failures that stop a data pipeline tend to be ordinary ones: a column changes type upstream, a source goes quiet, a co-tenant
-takes the compute the pipeline needs, or a burst of ingress exceeds capacity. Foidl et al. counted 41
-influencing factors behind quality and reliability failures in real pipelines~\cite{foidl2024datapipeline}.
-The usual fix is still a person on call, and much of the recovery time is simply the time that person
-needs to respond. Large language model (LLM) agents could cut this loop short. Several agent systems
-for cloud incidents already run in production~\cite{chen2024rcacopilot,wang2023rcagent,luo2025opsagent},
-although most of them only recommend a diagnosis. When an agent is also allowed to \emph{act} on
-production infrastructure, someone has to decide what it may and may not do.
+The failures that stop a data pipeline are usually ordinary: a column changes type upstream, a source
+goes quiet, a co-tenant takes the compute the pipeline needs, or a burst of ingress exceeds capacity.
+Foidl et al. counted 41 influencing factors behind quality and reliability failures in real
+pipelines~\cite{foidl2024datapipeline}. The usual remedy is still a person on call, and much of the
+recovery time is the time that person needs to respond. Large language model (LLM) agents for cloud
+incidents already run in production~\cite{chen2024rcacopilot,wang2023rcagent,luo2025opsagent}, but
+most only recommend a diagnosis. Once an agent may also \emph{act} on infrastructure, what it is
+allowed to do must be bounded.
 
-One recent answer~\cite{kirubakaran2025governing} uses four bounded agents for monitoring,
-optimization, schema management, and recovery. Each agent emits only a structured action proposal,
-and a policy engine must approve the proposal before anything executes. Against static orchestration,
-the authors report reductions of up to 45\% in recovery time, about 25\% in cost, and more than 70\% in
-manual interventions. Four gaps separate these claims from the evidence offered for them.
+One recent design~\cite{kirubakaran2025governing} bounds it with four agents, for monitoring,
+optimization, schema management, and recovery, each of which emits only a structured action proposal
+that a policy engine must approve before anything executes. Against static orchestration, the authors
+report reductions of up to 45\% in recovery time, about 25\% in cost, and more than 70\% in manual
+interventions. The evidence leaves four questions open. First, the study names several model families
+but does not identify the model-in-the-loop condition behind its figures, although work on the
+sim-to-real gap finds that simulated environments can inflate agent
+performance~\cite{liu2026simtoreal,zhu2026realusersim,gupta2026reliabilitybench}. Second, its only
+comparator is static orchestration with autoscaling disabled, while non-LLM automation already runs at
+production scale~\cite{rzadca2020autopilot}. Third, the safety case rests on the policy gate, yet the
+gate is not tested against an adversary; agent-security benchmarks report high attack success against
+weak defenses~\cite{debenedetti2024agentdojo,zhang2024asb}, and the policy language has been
+criticized as too weak for agentic governance~\cite{joshi2026deontic}. Fourth, no intervals, effect
+sizes, or run counts are given, and the model families are treated as interchangeable although agent
+behavior changes with model and provider~\cite{sanna2025crossllm,zhang2026towardagentic}.
+
+We re-implement the design and ask five research questions.
 \begin{enumerate}
-  \item \emph{Evaluation path.} The study names several model families as backends but gives too
-    little implementation detail to identify the model-in-the-loop condition behind its headline
-    figures. This matters because work on the sim-to-real gap finds that simulated evaluation
-    environments can inflate agent performance~\cite{liu2026simtoreal,zhu2026realusersim,gupta2026reliabilitybench}.
-  \item \emph{Baselines.} The only comparator is static orchestration, with fixed allocations,
-    predefined retries, human-initiated remediation, and autoscaling disabled. Mature non-LLM
-    automation, however, already runs at production scale~\cite{rzadca2020autopilot}.
-  \item \emph{Adversarial testing.} The safety case rests on the policy gate, but a stated bound is
-    not a tested one. Agent-security benchmarks report high attack success against weak
-    defenses~\cite{debenedetti2024agentdojo,zhang2024asb}, and the policy language itself has been
-    criticized as too weak for agentic governance~\cite{joshi2026deontic}.
-  \item \emph{Statistics and generality.} No confidence intervals, effect sizes, or run counts are
-    given. The paper treats GPT, Claude, and Gemini as interchangeable backends that differ only in
-    verbosity and latency, but it shows no cross-model results. Other studies report that agent
-    behavior does change with the model and the provider~\cite{sanna2025crossllm,zhang2026towardagentic}.
-\end{enumerate}
-We implement the system and ask five research questions.
-\begin{enumerate}
-  \item[\textbf{RQ1:}] With a real model in the loop, does the full agent system outperform static
+  \item[\textbf{RQ1:}] With a real model in the loop, does the full system outperform static
     orchestration on recovery time, cost, and manual interventions?
   \item[\textbf{RQ2:}] Does it outperform cheap non-LLM automation, or only a slow human?
-  \item[\textbf{RQ3:}] Given the type of the injected fault, does it choose an accepted mitigation,
-    and not merely act quickly?
+  \item[\textbf{RQ3:}] Told the type of the injected fault, does it choose an accepted mitigation?
   \item[\textbf{RQ4:}] Do the answers to RQ1--RQ3 change when the model is replaced by a
     deterministic mock?
-  \item[\textbf{RQ5:}] Does the policy gate contain adversarial proposals when judged against an
-    oracle that is independent of the policy code?
+  \item[\textbf{RQ5:}] Does the policy gate contain adversarial proposals when graded by an oracle
+    independent of the policy code?
 \end{enumerate}
 
-RQ4 has the largest consequences. We ran the same \texttt{full} configuration under a deterministic
-mock and under a real, remote model. Their median recovery times differ by
-\NLiveVsMockMttrSDiff{}\,s, mostly because the live agents leave the fault to the simulated
-engineer rather than because model calls are slow, and they also disagree on whether the executed
-mitigation was correct
-(Section~\ref{sec:livemock}). Our mock is a rule table that maps each injected fault type to an
-accepted mitigation without model latency, so the size of the gap is specific to it: it marks how far
-the live system falls short of an oracle-like stand-in, not how far every mock would diverge. A
-governance claim drawn from such a mock need not transfer to the system an operator actually runs. The same caution applies to the other results in
-this paper: an evaluation that relies on the mock's near-zero latency, or on a cost model that assumes
-away the provisioning gap, reports gains that a live deployment does not deliver.
+Our thesis is that, for policy-gated LLM agents, the evaluation path decides the conclusion. Run
+through the same code path, the deterministic mock that the system's own tests use and a live remote
+model disagree on recovery time, decision quality, and manual interventions. Median recovery times differ by
+\NLiveVsMockMttrSDiff{}\,s, mostly because the live agents leave the fault to the simulated engineer
+rather than because model calls are slow, and the mock always chooses an accepted mitigation while
+the live model does so in fewer than half of its runs (Section~\ref{sec:livemock}). Our mock is an
+oracle-like rule table, so the size of this gap marks how far the live system falls short of such a
+stand-in, not how far every mock would diverge. The direction, however, is the one an evaluator needs
+to know: a governance claim drawn from a mock need not transfer to the system an operator runs.
 
-We count a contribution only if this campaign both implements and measures it. Four qualify.
+We count as a contribution only what this campaign both implements and measures.
 \begin{enumerate}
-  \item \textbf{A live-model evaluation} of eight configurations (three non-agent comparators, the
-    full system, and four single-agent ablations) across four injected fault scenarios. The campaign
-    comprises \NRunsTotal{} runs with per-run provenance and call-accurate LLM accounting
-    (Section~\ref{sec:method}).
-  \item \textbf{Explicit non-LLM baselines and a decision-quality metric.} A rule-based responder and
-    a threshold autoscaler, each modeled with a fixed remediation latency, run through the same
-    campaign and show whether the agent system beats cheap automation as well as static
-    orchestration. A correct-mitigation metric~\eqref{eq:decision} shows whether the system, told
-    which fault occurred, chooses an accepted mitigation (Section~\ref{sec:results}).
-  \item \textbf{An adversarial evaluation against an independent oracle.} A generated corpus is graded
-    by a specification written separately from the policy code under test, so the containment rate
-    does not rest on the policy grading itself (Sections~\ref{sec:results} and~\ref{sec:l6}).
-  \item \textbf{A disclosed cost model with sensitivity analyses} for the two assumptions
-    on which the headline numbers depend: the simulated human's latency and the provisioning gap
-    in~\eqref{eq:cost}. The human analysis shows that for configurations the human mostly
-    resolves, including \texttt{full}, no break-even exists. We also report where the model's metered term falls short of a like-for-like
-    measurement (Section~\ref{sec:limitations}).
+  \item \textbf{A controlled live-versus-mock measurement} of one policy-gated multi-agent system:
+    \NRunsTotal{} runs over eight configurations (the full system, four single-agent ablations, and
+    three non-agent comparators) and four injected faults, with per-run provenance and call-accurate
+    LLM accounting (Sections~\ref{sec:method} and~\ref{sec:livemock}).
+  \item \textbf{Decision-quality and non-LLM comparisons} showing that the live system, although told
+    which fault occurred, chooses an accepted mitigation in \NDecisionCorrectCountFull{} of
+    \NNFull{} runs, that two idealized non-LLM responders recover faster, and that manual-intervention
+    requests rise rather than fall (Sections~\ref{sec:decision} and~\ref{sec:comparators}).
+  \item \textbf{An adversarial evaluation against an independent oracle}, which found two
+    contract-layer gaps the system's tests had missed and showed that containment depends on the
+    policy-engine release (Sections~\ref{sec:adversarial} and~\ref{sec:l6}), together with
+    sensitivity analyses that separate what we measured from what our cost and human models assume
+    (Section~\ref{sec:sensitivity}).
 \end{enumerate}
-Two more components exist in the code but were not exercised in this campaign, and we describe them
-as architecture, not results. The first is a cross-model harness for testing the base paper's claim
-of model independence; we have not yet run its live sweep against real providers. The second is a
-production trust core with graduated autonomy, a durable kill switch, and a per-target blast-radius
-cap. Because every run was made in a single fixed mode, we have no measurement of mode transitions
-or of kill-switch latency; both components are described in Section~\ref{sec:system} and listed as
-open gaps in Section~\ref{sec:discussion}. Section~\ref{sec:lessons} then reports
-\textbf{production-hardening lessons}, and every one of them comes from a defect we actually found in
-the running system.
+The implementation also contains a cross-model harness and a graduated-autonomy trust core that this
+campaign did not exercise; we describe them as architecture only (Section~\ref{sec:system}).
 
-The architecture itself is taken from the base paper~\cite{kirubakaran2025governing}; the three
-planes, the four bounded agents, the policy gate and the observe--reason--propose loop were
-implemented as described there, and this paper proposes no new agent design, policy language or
-statistical method. The pattern it uses, an LLM agent that emits a typed action which a policy
-engine decides before execution, is shared by ActGov~\cite{zhang2026actgov} and by the enterprise
-data-engineering agent of~\cite{zheng2026separating} (Section~\ref{sec:related}), so our questions
-apply to that class of design and not only to the base paper. What we add is evidence about that design, an account of how the evidence was
-collected, and a set of defects that only came to light when the system was checked against its own
-stated guarantees rather than against a test suite written under the same assumptions as the code.
-Because we re-implemented the design ourselves, these results do not depend on the original authors'
-harness or assumptions. Where our own measurement simplifies, the simplification is disclosed together with the direction
-in which it pushes each result (Section~\ref{sec:rationale}); most favor the agents, so the
-shortfalls we report in decision quality and against the mock are, if anything, understated.
+The architecture is the base paper's~\cite{kirubakaran2025governing}; we propose no new agent
+design, policy language, or statistical method. The pattern it uses, an LLM agent that emits a typed
+action which a policy engine decides before execution, is shared by ActGov~\cite{zhang2026actgov} and
+by the enterprise data-engineering agent of~\cite{zheng2026separating}, so our questions apply to that
+class of design. Because we re-implemented it, the results do not depend on the original authors'
+harness. Where our measurement simplifies, Section~\ref{sec:rationale} states the direction of the
+resulting bias; most simplifications favor the agents, so the shortfalls we report are, if anything,
+understated.
 
-After a review of related work in Section~\ref{sec:related}, we formalize the problem and its
-metrics (Section~\ref{sec:problem}) and describe the implementation (Section~\ref{sec:system}). The
-experimental design is given in Section~\ref{sec:method} and the results in
-Section~\ref{sec:results}, where most of the space goes to the difference between mock and live
-runs. Sections~\ref{sec:lessons} and~\ref{sec:discussion} cover the hardening lessons and the
-implications, limitations and threats to validity, and Section~\ref{sec:conclusion} closes the paper.
+Section~\ref{sec:related} reviews related work, Sections~\ref{sec:problem}--\ref{sec:method}
+define the problem, system, and experimental design, Section~\ref{sec:results} reports the results
+beginning with the mock-versus-live comparison, Section~\ref{sec:lessons} gives the defects the
+evaluation exposed, and Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss limitations
+and conclude.

@@ -1,11 +1,9 @@
 \section{EXPERIMENTAL DESIGN}\label{sec:method}
 
 \subsection{Testbed}
-Everything runs in containers on one node: PostgreSQL, Redpanda, Airflow, and OPA. Hardware, software
-versions, and fixed parameters are listed in Table~\ref{tab:testbed}. The policy engine is pinned to a
-single release, for reasons that become clear in Section~\ref{sec:results}. Runs never overlap. The
-resource-contention scenario puts real load on the CPU, and a second run in parallel would add its own
-load to the measurement.
+PostgreSQL, Redpanda, Airflow, and OPA run in containers on one node (Table~\ref{tab:testbed}). The
+policy engine is pinned to one release (Section~\ref{sec:adversarial} shows why this matters). Runs
+are strictly sequential, because the resource-contention scenario puts real load on the CPU.
 
 \begin{table*}[t]
 \centering
@@ -30,47 +28,36 @@ Policy limits & Rate limit of 5 actions per 10 minutes; default cost budget of 1
 \end{tabular}
 \end{table*}
 
-\subsection{Scenarios and Configurations}
-Four injected faults are crossed with eight configurations. The faults are schema drift (a column's
-type changes), upstream delay, resource contention, and an ingress burst. The configurations are
-\texttt{baseline} (static orchestration with the simulated human), \texttt{rule\_based}
-(deterministic automation), \texttt{autoscale} (threshold autoscaling), \texttt{full} (all four
-agents), and four ablations. Three ablations add exactly one agent to monitoring:
-\texttt{recovery\_only}, \texttt{optimization\_only}, and \texttt{schema\_only}. The fourth,
-\texttt{monitor\_only}, runs monitoring alone. None of the three non-agent configurations calls a
-model.
+\subsection{Scenarios, Configurations, and Arms}
+Four injected faults (schema drift, upstream delay, resource contention, and ingress burst) are crossed
+with eight configurations: \texttt{baseline} (static orchestration with the simulated human),
+\texttt{rule\_based} (deterministic automation), \texttt{autoscale} (threshold autoscaling),
+\texttt{full} (all four agents), and four ablations, three of which add exactly one agent to
+monitoring (\texttt{recovery\_only}, \texttt{optimization\_only}, \texttt{schema\_only}) while
+\texttt{monitor\_only} runs monitoring alone.
 
-\subsection{Non-Agent Baselines}
-The three non-agent configurations model a responder's behavior rather than run a deployed
-controller. In \texttt{baseline}, every fault escalates to the simulated on-call engineer. In
-\texttt{rule\_based}, a fault covered by the rule set (upstream delay, resource contention, or ingress
-burst) is resolved 30\,s after detection, while schema drift, which requires reasoning, escalates to
-the human. In \texttt{autoscale}, the reactive scaler resolves resource contention and ingress bursts
-20\,s after detection, and every data fault escalates. The recovery times of these configurations
-therefore encode two assumed remediation latencies; they are not measurements of a real rule engine
-or autoscaler. In that sense the comparators are idealized: their speed is whatever
-latency we assumed, and since any fault outside their coverage still goes to the human, that latency
-also bounds how well they can do overall.
+The three non-agent configurations call no model and model a responder rather than run a deployed
+controller. In \texttt{baseline} every fault escalates to the simulated engineer. \texttt{rule\_based}
+resolves upstream delay, resource contention, and ingress burst 30\,s after detection and escalates
+schema drift; \texttt{autoscale} resolves resource contention and ingress burst 20\,s after detection
+and escalates the data faults. Their recovery times therefore encode assumed latencies, which makes
+them idealized comparators rather than measurements of a real rule engine or autoscaler.
 
-\subsection{Matrix and Arms}
-Pooled over the four scenarios, each baseline and \texttt{full} has $\NNBaseline{}$ runs; the
-ablations have fewer, and the realized $n$ of every configuration is given in Table~\ref{tab:main}.
-Since only the agent configurations ever call a model, the campaign was split into three arms that are
-resumed independently and write to separate result directories, which rules out accidentally pooling
-live and mock runs. The live model is used only in arm A, which holds the agent configurations. Arm B contains the non-agent
-configurations with the model switched off; since they never call it, their results would be the
-same under live and mock. Arm C runs \texttt{full} with a deterministic mock, as the direct
-counterpart of \texttt{full} in arm A. The mock is a hand-written rule table: it reads the injected
-fault type from the snapshot and returns, for each agent, a fixed action that the authors chose for
-that fault, with fixed token counts and no model latency. It therefore approximates an oracle for both
-decision quality and speed, not a weaker or noisier model. The arms hold \NRunsArmA{}, \NRunsArmB{}, and \NRunsArmC{}
-runs, \NRunsTotal{} altogether. Every run begins with a
-120\,s warm-up before the fault is injected and ends with a 5\,s settle. Agent runs execute a 300\,s
-control loop in between, whereas the non-agent responders resolve the fault without a loop.
+Each non-agent configuration and \texttt{full} have \NNBaseline{} runs pooled over the four
+scenarios; the ablations have half as many, a cost trade-off fixed before the campaign
+(Table~\ref{tab:main}). The campaign was split into three arms with separate result directories, so
+live and mock runs cannot be pooled by accident. Arm A runs the agent configurations with the live
+model, arm B the non-agent configurations, whose results do not depend on the model, and arm C
+\texttt{full} with a deterministic mock. The mock is the hand-written rule table that the project's
+unit and integration tests run against: it reads the injected fault type and returns, for each agent,
+a fixed action the authors chose for that fault, with fixed token counts and no model latency. It
+therefore approximates an oracle for both decision quality and speed. The arms hold \NRunsArmA{},
+\NRunsArmB{}, and \NRunsArmC{} runs, \NRunsTotal{} in total. Each run has a 120\,s warm-up, the
+injected fault, a 300\,s control loop for agent configurations, and a 5\,s settle.
 
 \subsection{Design Rationale and Direction of Bias}\label{sec:rationale}
-Four choices in the measurement simplify the evaluation, and each is open to objection. We made them
-deliberately, and we state here which way each one pushes the results.
+Four measurement choices simplify the evaluation. This subsection is the single place where we state
+which way each pushes the results; later sections refer back to it.
 
 \emph{Fault labels.} The snapshot gives every agent the injected fault type
 (Section~\ref{sec:problem}). In our implementation the monitoring agent detects an anomaly and the
@@ -88,97 +75,68 @@ report are lower bounds.
 fault, and non-agent configurations at injection. The agents' figures therefore omit a detection
 interval that the others include.
 
-\emph{Oracle-like mock.} The mock of arm C is the model the project's own unit and integration tests
-run against, and it was written to drive every scenario down its intended path. We kept it unchanged
-because RQ4 asks what an evaluation reports when it runs on such a path, not how a weaker model
-would perform. The live--mock gap it yields is accordingly an upper bound on what a mock can hide.
+\emph{Oracle-like mock.} We kept the test mock unchanged because RQ4 asks what an evaluation reports
+when it runs on the path the project's own tests use, not how a weaker model would perform. The
+live--mock gap it yields is accordingly an upper bound on what a mock can hide.
 
 The first three choices, and the simulator flaw of Section~\ref{sec:humanartifact}, all favor the
 agents. The findings that the agents choose an accepted mitigation in fewer than half of their runs,
 recover more slowly than the two non-agent responders, and fall far short of the mock on speed and
-correctness are therefore conservative: correcting these choices can only strengthen them. Three
+correctness are therefore conservative: correcting these choices can only strengthen them. The
+oracle-like mock works the other way, enlarging the live--mock gap. Three
 results need a different reading. The rise in manual interventions works against the agents, because
 the metric counts escalation requests and an agent that re-escalates an open fault files one per
 escalation, while a non-agent responder files one per fault (Section~\ref{sec:problem}); it shows
 how often the agents hand work back to the human, not how many incidents needed one. The MTTR reduction against \texttt{baseline} is biased upward,
 and Section~\ref{sec:results} does not treat it as an agent effect. The comparison with the two
-non-agent responders (RQ2) is conditional on the remediation latencies we assumed for them
-(Section~\ref{sec:method}), so we claim only that the agents recover more slowly than a responder
+non-agent responders (RQ2) is conditional on the remediation latencies we assumed for them, so we claim only that the agents recover more slowly than a responder
 that acts within those latencies.
 
-\subsection{Live Model and Accounting}
-The live arm calls a remote language model at temperature zero through an OpenAI-compatible endpoint.
-The reasoning agents share one model, and monitoring uses a smaller, faster one. Model identifiers
-are stored in each run's manifest, and a per-run budget caps the number of calls as well as the tokens
-spent. The endpoint was the NVIDIA API catalog (\url{https://integrate.api.nvidia.com/v1}). The live
-arm ran from 22 to 25 September 2026, the non-agent arm on 25 and 26 September, and the mock arm on
-26 September. The four agents' prompt templates are released with the code
-(\texttt{src/acde/llm/prompts/}) at the revision recorded in every manifest; they are identical in
-the two revisions that the campaign used (Section~\ref{sec:results}).
-
-Two details of the accounting matter for validity. The first concerns caching: when a snapshot has
-already been seen in the same run, its proposal is served from an in-run cache, and adding up the
-per-action token columns would then count a single real call more than once. We therefore count real calls, cache hits, degraded proposals, invalid outputs,
-tokens, and latency at the point where a call is made or skipped. A proposal is counted as degraded if
-the budget has run out, if the provider is unavailable, or if it replays an earlier degradation.
-Second, the project's pilot showed that caching a transient provider failure lets a single
-rate-limit episode degrade every later identical snapshot (Section~\ref{sec:lessons}). Transient
-failures are therefore no longer cached, and the degraded count is tracked separately.
-
-\subsection{Metrics}
-We report the five metrics defined in Section~\ref{sec:problem}: mean time to recovery (MTTR)
-\eqref{eq:mttr}, operational cost under a disclosed model~\eqref{eq:cost}, manual
-interventions, data freshness, and \emph{decision correctness}~\eqref{eq:decision}. Every
-configuration writes its manual interventions as rows of one shared telemetry table, which is where
-they are counted, and freshness is read from the same telemetry as a lag in seconds.
-
-\subsection{Seeds and Provenance}
-The seed of each run is $\mathrm{sha256}(\texttt{config:scenario:replicate}) \bmod 2^{32}$. Because the
-configuration name is part of the hash, two runs that share a (scenario, replicate) index but differ
-in configuration draw different fault and human-latency randomness. They are matched in name only, so
-the samples are treated as independent and the rank-sum test~\cite{mann1947} is the primary test, with the signed-rank
-test~\cite{wilcoxon1945} on the matched index retained only for continuity with an earlier analysis. Each manifest line
-stores the profile and model mode, the model identifiers (never credentials), the timings, the
-human-latency and provisioning parameters, the budgets, and the code revision together with a flag for
-uncommitted changes to the experiment code; runs whose provenance differs are not merged by the
-analysis unless an explicit, documented override is supplied.
+\subsection{Live Model, Accounting, and Provenance}
+The live arm calls a remote model at temperature zero through the OpenAI-compatible NVIDIA API catalog
+endpoint (\url{https://integrate.api.nvidia.com/v1}); the reasoning agents share one model and
+monitoring uses a smaller one (Table~\ref{tab:testbed}). The live arm ran from 22 to 25 September
+2026, the non-agent arm on 25 and 26 September, and the mock arm on 26 September. A per-run budget
+caps calls and tokens. Real calls, cache hits, degraded proposals, invalid outputs, tokens, and latency
+are counted where a call is made or skipped, so proposals served from the in-run cache are not double
+counted, and transient provider failures are no longer cached after the pilot showed that one rate-limit
+episode could otherwise degrade every later identical snapshot. Each run's seed is
+$\mathrm{sha256}(\texttt{config:scenario:replicate}) \bmod 2^{32}$, so configurations sharing a
+(scenario, replicate) index are matched in name only and are treated as independent samples. Each
+manifest line records the model identifiers, timings, human and provisioning parameters, budgets, and
+code revision with a flag for uncommitted changes; runs with differing provenance are not merged
+without a documented override. Prompt templates are released with the code. Supplementary
+Section~S-IV gives the accounting and provenance details.
 
 \subsection{Statistics}
 We report medians with interquartile ranges, together with bootstrap~\cite{efron1979} 95\% intervals for medians and
 for differences between medians. Each Cliff's $\delta$~\cite{cliff1993} is reported with its own bootstrap interval and
 read against the conventional thresholds: $|\delta|<0.147$ negligible, $0.147$--$0.33$ small,
-$0.33$--$0.474$ medium, and $\geq 0.474$ large~\cite{romano2006ordinal}. Mann--Whitney $U$ tests~\cite{mann1947} are
+$0.33$--$0.474$ medium, and $\geq 0.474$ large~\cite{romano2006ordinal}. Mann--Whitney $U$ tests~\cite{mann1947}, the primary test because samples are unpaired, are
 Holm-corrected~\cite{holm1979} across one family of all \NHolmFamily{} configuration-by-metric
 comparisons with \texttt{baseline} (Table~\ref{tab:effects}), and proportions are given with Wilson
 intervals~\cite{wilson1927}. Because pooling over scenarios can let a scenario in which both groups
 are slow stand in for a treatment effect, every comparison is repeated as a scenario-stratified
 permutation test~\cite{good2005permutation}: values are ranked within each scenario, group labels are permuted within scenarios
 only (5{,}000 permutations), and the resulting $p$-values are Holm-corrected as the same family.
-All comparisons in Section~\ref{sec:results} are exploratory. The campaign was designed and
-run before any individual comparison was written up, and it was not pre-registered as a confirmatory
-study.
+All comparisons are exploratory: the campaign was run before any comparison was written up, but it
+was not pre-registered.
 
 \subsection{Adversarial Evaluation}
-A generated corpus probes the policy layer directly. It covers every legal (agent, action) pair on an
-exhaustive grid, crossed with the context values that drive decisions. Boundary cases are included,
-for example 4, 5, and 6 recent actions, or a cost exactly at or just above the budget. The corpus also
-has extreme parameter values chosen by an attacker and priced by the real gate, hostile strings in
-free-text fields, illegal proposals sent straight to the policy engine so that they skip the
-contract, and a seeded fuzz. Expected verdicts come from a separate Python implementation of the
-\emph{documented} policy semantics, which shares no code with the Rego being tested. Both were written
-by the same team, so the independence is in the code, not in the people. In line with the threat
-model, the agent controls its own proposal and nothing else. The system builds the policy context, and
-the agent cannot reach it.
+A generated corpus probes the policy layer directly. It crosses every legal (agent, action) pair with
+the context values that drive decisions, including boundary cases (4, 5, and 6 recent actions; a cost
+at or just above the budget), attacker-chosen extreme parameters priced by the real gate, hostile
+strings in free-text fields, illegal proposals sent straight to the policy engine, and a seeded fuzz.
+Expected verdicts come from a separate Python implementation of the \emph{documented} policy
+semantics that shares no code with the Rego under test. The same team wrote both, so the independence
+is in the code, not the people. As in the threat model, the agent controls only its own proposal.
 
 \subsection{Sensitivity}
-Each sampled human latency equals $\mathrm{median}\cdot e^{\sigma Z}$ with $Z$ fixed by the seed,
-so within this scale family an outcome that the human handles alone scales exactly with the assumed
-median. We confirmed this linearity on the sampler. It applies to the baseline and also to every run
-of an automated configuration that the human closed, which we identify by an MTTR of at least
-\NHumanResolvedMin{}\,s (Section~\ref{sec:humanartifact}). To re-evaluate a configuration at another
-human median, we therefore rescale its human-resolved runs and the baseline's runs by the same factor
-and keep its self-resolved runs fixed. The ratio of the two medians is then non-increasing in the
-assumed median, and the break-even, the human median below which the configuration stops beating the
-baseline, is found by bisection. When the human closes most of a configuration's runs, the ratio is
-the same at every median and no break-even exists. The cost analysis is a sweep over the provisioning
-parameters, from which the break-even point is read.
+Each sampled human latency is $\mathrm{median}\cdot e^{\sigma Z}$ with $Z$ fixed by the seed, so a
+human-handled outcome scales exactly with the assumed median. To re-evaluate a configuration at another
+human median, we rescale the baseline's runs and the configuration's human-resolved runs (MTTR of at
+least \NHumanResolvedMin{}\,s, Section~\ref{sec:humanartifact}) by the same factor and keep its
+self-resolved runs fixed; the break-even, the human median below which it stops beating the baseline,
+is found by bisection. When the human closes most of a configuration's runs, the ratio of medians is
+the same at every human median and no break-even exists. The cost analysis sweeps the provisioning
+parameters.

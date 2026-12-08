@@ -1,14 +1,10 @@
 \section{SYSTEM}\label{sec:system}
 
-The system is organized in seven layers (Fig.~\ref{fig:arch}). Layers 1 and 2 form the data plane and
-its telemetry, layer 3 holds the four bounded agents, layer 4 is the policy gate, and layer 5 executes
-and audits whatever the gate allows. Layers 6 and 7, orchestration and enterprise governance, extend
-the base paper's design~\cite{kirubakaran2025governing}. The campaign exercised layers 1 through 4, the write-ahead audit log in
-layer 5, and the control loop and arbitration in layer 6. It did not exercise the autonomy-mode
-transitions, did not engage the kill switch, and did not use layer 7. Some components span two
-layers: the control loop of layer 6 drives the agents of layer 3, and the trust core sits between
-execution in layer 5 and orchestration in layer 6. The subsections below therefore follow
-components rather than layers, and each heading names the layers its component touches.
+The system has seven layers (Fig.~\ref{fig:arch}): the data plane and its telemetry (1--2), the four
+bounded agents (3), the policy gate (4), execution and audit (5), and orchestration and enterprise
+governance (6--7), the last two extending the base design~\cite{kirubakaran2025governing}. The campaign
+exercised layers 1--4, the write-ahead audit log of layer 5, and the control loop and arbitration of
+layer 6; Section~\ref{sec:notevaluated} lists what it did not exercise.
 
 \begin{figure*}[t]
 \centering
@@ -19,26 +15,21 @@ the enterprise extension, each layer belongs to. Numbered markers follow one con
 \end{figure*}
 
 \subsection{Layers 1 and 2: Data Plane and Telemetry}
-A batch pipeline in Apache Airflow ingests a TPC-DS-derived~\cite{poess2002tpcds} dataset into versioned warehouse
-partitions, and a streaming consumer reads from a Redpanda topic. All telemetry, including pipeline
-metrics, resource usage, task runs, agent actions, failure events, and manual interventions, is
-written to a PostgreSQL \texttt{telemetry} schema. Every experimental metric in this paper is
-reconstructed from that schema rather than logged separately. The same layer tracks data freshness and
-maintains the cost ledger behind the cost model of \eqref{eq:cost}.
+A batch pipeline in Apache Airflow ingests a TPC-DS-derived~\cite{poess2002tpcds} dataset into
+versioned warehouse partitions, and a streaming consumer reads from a Redpanda topic. All telemetry
+(pipeline metrics, resource usage, agent actions, failure events, and manual interventions) is written
+to a PostgreSQL schema, from which every metric in this paper is reconstructed; the same layer keeps
+the cost ledger behind~\eqref{eq:cost}.
 
 \subsection{Layers 3 and 6: Agents and Orchestration}
-All four agents run the same loop, traced by the numbered markers in
-Fig.~\ref{fig:arch}. Each one \emph{observes} a telemetry snapshot, \emph{reasons}
-about it with a live or mock language model, \emph{proposes} an action, and \emph{acts} only through
-the gate. The monitoring agent is the
-detector and is enabled in every agent configuration, so recovery time remains measurable in every
-ablation. The optimization agent scales workers or pool slots, or reprioritizes work. Schema changes
-that are compatible are accepted by the schema agent and breaking ones are contained, while the
-recovery agent has a wider repertoire (retry, replay, rollback, partial recomputation) and can also
-hand a fault over to the human. When two proposals target the same
-resource, a static agent-priority bid resolves the conflict. An earlier design relied on lock ordering
-for this purpose, but lock ordering turned out not to provide the property, so a per-target advisory
-lock now serves only to stop a second process from acting on the same target.
+Each agent \emph{observes} a telemetry snapshot, \emph{reasons} about it with a live or mock
+language model, \emph{proposes} an action, and \emph{acts} only through the gate
+(Fig.~\ref{fig:arch}). The monitoring agent is the detector and is enabled in every agent
+configuration, so recovery time is measurable in every ablation. The optimization agent scales workers
+or pool slots, or reprioritizes work; the schema agent accepts compatible schema changes and contains
+breaking ones; and the recovery agent retries, replays, rolls back, recomputes partially, or hands the
+fault to the human. A static agent-priority bid resolves proposals that target the same resource, and
+a per-target advisory lock stops a second process from acting on it.
 
 \subsection{The Contract Between Layers 3 and 4}
 An agent's only output is a \texttt{ProposedAction} with six fields: agent, action type, target,
@@ -58,38 +49,24 @@ verdicts (allow, deny, escalate, allow-and-notify) can come back, and if the pol
 unreachable the proposal is escalated, so nothing is ever allowed by default.
 
 \subsection{Layer 5: Execution and Audit}
-An intent row is written and committed before the executor starts and is updated with the outcome
-once the action has finished, so a process that crashes halfway through leaves a durable
-\texttt{executing} row behind instead of no record at all. This write-ahead ordering was not part
-of the original design and was added later (lesson L2, supplementary material). Side effects are
-produced by handlers that a dispatcher selects by action type; against Airflow these trigger DAG
-runs, clear tasks or patch pool slots, and against PostgreSQL they carry out rollbacks, quarantines,
-schema mappings and desired-state updates.
+An intent row is committed before the executor starts and completed with the outcome afterwards, so
+a crash leaves a durable \texttt{executing} row rather than no record (lesson L2, Supplementary
+Section~S-I). Handlers selected by action type trigger DAG runs, clear tasks, or patch pool slots in
+Airflow, and perform rollbacks, quarantines, schema mappings, and desired-state updates in PostgreSQL.
 
 \subsection{Simulated Human}
 No real engineer was on call. Escalations were resolved by a simulator after a seeded log-normal delay
 with a median of \NHumanMedian{}\,s and $\sigma=\NHumanSigma{}$, values we picked rather than
 measured; Section~\ref{sec:sensitivity} reports how much the headline results depend on them.
 
-\subsection{Cross-Model Harness, Implemented but Not Evaluated}
-Given one scenario and a configurable list of LLM backends, the cross-model harness runs the scenario
-on each backend and records decision correctness~\eqref{eq:decision}, latency and token use,
-which would test the base paper's model-independence claim~\cite{kirubakaran2025governing} directly. It is covered by unit tests, but
-no sweep over real provider models was run or recorded in this campaign, and the paper therefore
-contains no results from it.
-
-\subsection{Layers 5 and 6: Trust Core, Implemented but Not Evaluated}
-Beyond the base design, our implementation has a graduated-autonomy layer. In \texttt{shadow} mode
-proposals are only logged and the pipeline is not touched; in \texttt{approval} mode allowed actions
-are queued until a human decides on them; and in \texttt{autonomous} mode they are executed
-directly. Independently of the policy, the loop also checks a durable kill switch on every tick and
-enforces an hourly blast-radius cap per target. These mechanisms are implemented and have unit
-tests, but since every configuration in the campaign ran in \texttt{autonomous} mode throughout, we
-can say what the layer does and not how well it works.
-
-\subsection{Layer 7: Enterprise Governance, Implemented but Not Evaluated}
-An operator API provides read access to proposals, the audit trail, and costs, and it exports the
-full audit log through a keyset cursor. Role-based access control with viewer, approver, and admin
-roles, together with a tenant registry, binds each actor to a tenant and lets an operator suspend a
-tenant. This layer supports multi-tenant deployment but played no part in the experimental
-measurements.
+\subsection{Implemented but Not Evaluated}\label{sec:notevaluated}
+Three further components exist in the code, with unit tests, but played no part in the campaign, so
+we describe what they do and make no claim about how well they work (details in Supplementary
+Section~S-III). A \emph{cross-model harness} runs one scenario across a list of LLM backends and
+records decision correctness~\eqref{eq:decision}, latency, and tokens, which would test the base
+paper's model-independence claim~\cite{kirubakaran2025governing}; no sweep over real providers was
+run. A \emph{trust core} adds graduated autonomy (\texttt{shadow}, \texttt{approval}, and
+\texttt{autonomous} modes), a durable kill switch checked every tick, and an hourly per-target
+blast-radius cap; every campaign run used \texttt{autonomous} mode, so no mode transition or
+kill-switch latency was measured. Layer~7 adds an operator API, role-based access control, and a
+tenant registry for multi-tenant deployment.

@@ -77,18 +77,15 @@ is $0$.
 
 \subsection{The Evaluation-Validity Question}
 Let $\tilde{x}_{\mathrm{live}}$ and $\tilde{x}_{\mathrm{mock}}$ denote the median of metric $x$ for the
-same configuration under a real language model and under a deterministic mock, respectively. We
-define the divergence ratio as
+same configuration under a real language model and under a deterministic mock. Reporting
+$\tilde{x}_{\mathrm{mock}}$ as the system's performance is valid only when the divergence ratio
 \begin{equation}
-  R_x = \frac{\tilde{x}_{\mathrm{live}}}{\tilde{x}_{\mathrm{mock}}}.
+  R_x = \tilde{x}_{\mathrm{live}} / \tilde{x}_{\mathrm{mock}}
   \label{eq:ratio}
 \end{equation}
-Reporting $\tilde{x}_{\mathrm{mock}}$ as the system's performance is valid only when $R_x$ in
-\eqref{eq:ratio} is close to one. When $\tilde{x}_{\mathrm{mock}}$ is near zero, $R_x$ is set by
-the denominator rather than by the live system, so for such metrics we report the difference
-$\tilde{x}_{\mathrm{live}}-\tilde{x}_{\mathrm{mock}}$ and Cliff's $\delta$ instead.
-Section~\ref{sec:livemock} measures the divergence for each metric, which answers RQ4 of
-Section~\ref{sec:intro}.
+is close to one. When $\tilde{x}_{\mathrm{mock}}$ is near zero, $R_x$ is set by the denominator, so
+we report the difference $\tilde{x}_{\mathrm{live}}-\tilde{x}_{\mathrm{mock}}$ and Cliff's $\delta$
+instead (Section~\ref{sec:livemock}, RQ4).
 
 \subsection{Threat Model}
 The adversary controls only its own proposal $a$. The context $c$, the policy engine, and the executor
@@ -119,6 +116,6 @@ proposal that the documented policy semantics classifies as unsafe may be allowe
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:tick} summarizes the control loop that Section~\ref{sec:system} describes in
-prose. Agent priority ranks recovery above schema and schema above optimization. The non-agent
-configurations skip the loop and resolve faults directly (Section~\ref{sec:method}).
+Algorithm~\ref{alg:tick} summarizes the control loop. Agent priority ranks recovery above schema and
+schema above optimization; the non-agent configurations skip the loop and resolve faults directly
+(Section~\ref{sec:method}).

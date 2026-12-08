@@ -1,12 +1,14 @@
 \documentclass[journal]{IEEEtran}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 \usepackage{cite}
 \renewcommand{\thesection}{S-\Roman{section}}
 \renewcommand{\thetable}{S-\Roman{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
 \input{generated/numbers.tex}
 
 \title{Supplementary Material for ``Mock Versus Live: An Independent Evaluation of a Policy-Gated
@@ -72,7 +74,7 @@ the cause. A bug that has been fixed four times in four places is a sign that th
 mechanism producing it needs to change.
 
 \section{Adversarial Corpus Before the Fixes and Under Another Policy-Engine Release}\label{sup:adversarial}
-Tables~\ref{tab:sup_adv_before}--\ref{tab:sup_adv_newer_after} complete Table~VIII of the paper,
+Tables~\ref{tab:sup_adv_before}--\ref{tab:sup_adv_newer_after} complete Table~VII of the paper,
 which grades the corpus after the two contract-layer fixes on the pinned policy-engine release
 (0.68.0). Before the fixes, the operational-floor and malformed-parameter categories had no oracle
 verdict; their rows give what the gate did with them instead. Under release 1.19.1 the gate fails
@@ -80,7 +82,10 @@ open on the same \NAdversarialNewerAfterFailOpen{} cases before and after the fi
 the projected cost and the remaining budget are both floating-point powers of ten with the cost the
 larger, such as 1000.0 against 10.0 or $10^9$ against 100.0 (main paper, lesson L6).
 The contract-layer row counts malformed proposals refused before they reach the gate; it is not part
-of the overall row.
+of the overall row. The fixes moved the operational-floor and malformed-parameter cases to the
+contract layer, which is why the gate-graded count fell from \NAdversarialBeforeCases{} to
+\NAdversarialCases{} while the contract-layer count rose from \NAdversarialBeforeContractCases{} to
+\NAdversarialContractCases{}.
 
 \begin{table*}[!t]
 \centering
@@ -105,6 +110,86 @@ of the overall row.
 \scriptsize
 \input{generated/tab_adversarial_newer_after.tex}
 \end{table*}
+
+\section{Components Implemented but Not Evaluated}\label{sup:notevaluated}
+\emph{Cross-model harness.} Given one scenario and a configurable list of LLM backends, the harness
+runs the scenario on each backend and records decision correctness (Eq.~(5) of the main paper),
+latency, and token use, which would test the base paper's model-independence
+claim~\cite{kirubakaran2025governing} directly. It is covered by unit tests, but no sweep over real
+provider models was run or recorded in this campaign.
+
+\emph{Trust core (layers 5 and 6).} In \texttt{shadow} mode proposals are only logged and the
+pipeline is not touched; in \texttt{approval} mode allowed actions are queued until a human decides on
+them; in \texttt{autonomous} mode they execute directly. Independently of the policy, the loop checks a
+durable kill switch on every tick and enforces an hourly blast-radius cap per target. The design is
+motivated by the treatment of shutdown incentives in~\cite{hadfieldmenell2016offswitch}. Every
+campaign configuration ran in \texttt{autonomous} mode throughout, so no mode transition or
+kill-switch-to-halt latency was measured.
+
+\emph{Enterprise governance (layer 7).} An operator API gives read access to proposals, the audit
+trail, and costs, and exports the full audit log through a keyset cursor. Role-based access control
+with viewer, approver, and admin roles, together with a tenant registry, binds each actor to a tenant
+and lets an operator suspend a tenant. This layer played no part in the measurements.
+
+\emph{Conflict arbitration.} An earlier design relied on lock ordering to resolve proposals that
+target the same resource, but lock ordering did not provide the property; the static agent-priority
+bid now resolves conflicts, and the per-target advisory lock only stops a second process from acting
+on the same target.
+
+\section{LLM Accounting and Provenance}\label{sup:accounting}
+\emph{Accounting.} When a snapshot has already been seen in the same run, its proposal is served from
+an in-run cache, and summing per-action token columns would then count one real call more than once.
+Real calls, cache hits, degraded proposals, invalid outputs, tokens, and latency are therefore counted
+where a call is made or skipped. A proposal is degraded if the budget has run out, the provider is
+unavailable, or it replays an earlier degradation. The pilot showed that caching a transient provider
+failure let a single rate-limit episode degrade every later identical snapshot; transient failures are
+no longer cached, and the degraded count is tracked separately.
+
+Table~\ref{tab:sup_llm} gives the median per-run usage of each agent configuration. Over the campaign
+the degraded and invalid rates are both zero: no run exhausted its budget or met a provider outage,
+and no output that failed the schema reached the final runs. This holds for this campaign and is not
+guaranteed in general. Across the \NRunsLive{} live-arm runs the agents made \NLlmCallsTotal{} real
+calls and consumed \NApiTokensTotal{} API tokens; the largest run used \NApiTokensMaxRun{} tokens
+against a cap of \NBudgetTokens{}, and at most \NLlmCallsMaxRun{} calls against a cap of
+\NBudgetCalls{}. Per-run model latency is small relative to the 300\,s control loop. We do not convert
+tokens into money, because the provider's per-token prices were not recorded with the runs.
+
+\begin{table*}[!t]
+\centering
+\caption{Median Per-Run LLM Usage of Each Agent Configuration}
+\label{tab:sup_llm}
+\small
+\input{generated/tab_llm.tex}
+\end{table*}
+
+\emph{Provenance.} Because the configuration name is part of each run's seed hash, two runs that share
+a (scenario, replicate) index but differ in configuration draw different fault and human-latency
+randomness. They are matched in name only, so samples are treated as independent and the rank-sum
+test~\cite{mann1947} is primary; the signed-rank test~\cite{wilcoxon1945} on the matched index is
+retained only for continuity with an earlier analysis and is not evidence from a paired design. Each
+manifest line stores the profile and model mode, the model identifiers (never credentials), the
+timings, the human-latency and provisioning parameters, the budgets, and the code revision with a flag
+for uncommitted changes to the experiment code. The four agents' prompt templates
+(\texttt{src/acde/llm/prompts/}) are identical in the two code revisions the campaign used.
+
+\section{Additional Figures}\label{sup:figures}
+Fig.~\ref{fig:sup_scenarios} plots the per-scenario MTTR of Table~V of the main paper, and
+Fig.~\ref{fig:sup_cost} plots the cost sweep behind the static break-even of its sensitivity table.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\linewidth]{generated/fig_scenarios.pdf}
+\caption{MTTR by configuration and scenario.}
+\label{fig:sup_scenarios}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{generated/fig_cost.pdf}
+\caption{Cost reduction of \texttt{full} relative to \texttt{baseline} for static provisioning levels
+  from 4 to 12 units, one curve per right-sized level; the dotted line marks the break-even point.}
+\label{fig:sup_cost}
+\end{figure}
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
