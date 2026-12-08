@@ -12,7 +12,7 @@ Editor-in-Chief, [Journal name]
 
 Dear [Editor's name],
 
-We submit the manuscript "Does the Mock Tell the Truth? A Live Evaluation of Policy-Gated LLM Agents for Cloud Data-Pipeline Governance" for consideration as a [regular article / replication study] in [Journal name].
+We submit the manuscript "Mock Success, Live Shortfall: Evaluating Policy-Gated LLM Agents for Cloud Data-Pipeline Governance" for consideration as a [regular article / replication study] in [Journal name].
 
 A recent proposal reports that four policy-gated LLM agents improve recovery time, cost and manual
 workload when governing cloud data pipelines. It does not say whether those gains were measured
