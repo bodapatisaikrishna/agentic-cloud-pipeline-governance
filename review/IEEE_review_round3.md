@@ -261,3 +261,21 @@ Items 1–8 need no LLM calls.
 
 - Doing roadmap items 1–8 would move the recommendation to **Weak Accept** as a carefully scoped negative and methodological result.
 - Adding E1 (code already frozen) and at least one non-oracle mock (E3) would make it an **Accept** candidate at a methods-oriented IEEE venue.
+
+## 15. Revision status (2026-12-08, no new campaign runs)
+
+| Item | Status | Commit | What changed |
+|---|---|---|---|
+| C-R3-1 / A1 | Fixed | `638503f` | Break-even rescales human-resolved runs (MTTR ≥ 60 s proxy, D-111). `full`, `monitor_only`, `recovery_only`, `schema_only`: no break-even (ratio to baseline constant). `rule_based` 28.5 s, `autoscale` 19.0 s, `optimization_only` 8.61 s. Fig. 6 recomputed. |
+| M-R3-1 / A2 | Fixed | `397be23` | Gap reported as 235 s difference, δ = 0.81; model latency median 15.0 s/run (6%); 7/80 self-resolved (median 35.1 s), 73 human. Ratio and "absence of model calls" removed from abstract, I, VI-E, IX. |
+| M-R3-2 / A4 | Fixed | `a56f40f` | Table VIII contract-layer row; composition 5,631 = 5,575 + 56 → 5,547 + 84; pre-fix ungraded categories (14 allowed, 14 errors) and dirty-tree provenance disclosed; Supplement S-II. |
+| M-R3-3 / A3 | Fixed | `a56f40f` | Fixed corpus re-graded under OPA 1.19.1: still 38 fail-opens. All are float power-of-ten budget compares; `opa eval '1000.0 <= 10.0'` is true on 1.19.1. Containment scoped to pinned 0.68.0 (D-112). Not reported upstream. |
+| M-R3-4 | Fixed | `e65df82` | Decision correctness described as undefined for comparators; "wins outright" removed. |
+| M-R3-5 | Fixed | `e65df82` | RQ1 answered "negative as stated". |
+| M-R3-6 | Partly fixed | `e65df82` | 2.15 < 3 explained as metered-term confound; run order added to confounds; attribution to the provisioning gap. Randomized order (E6) needs the v2 runs. |
+| M-R3-7 / A5, r14 | Fixed | `e65df82` | Per-mode MTTR for `autoscale`/`rule_based`; freshness on the two non-zero scenarios (230 s vs 0.292 s); decision as rate; Fig. 5 redrawn. |
+| r1–r13, r16 | Fixed | `4a568f3` | Wording, definitions and citations (r7 now states the abstract's 3.2–3.5% figure; r10 drops the unverifiable "heuristic"; r16 cites Good 2005). |
+| r17 | Fixed | — | Abstract at 248 words compiled. |
+| r15 | Open (authors) | — | Affiliations, corresponding author, statements, Zenodo DOI. |
+| r18 | Open (venue) | — | 21 pp. (refs spill to p. 21); depends on venue length policy. |
+| C-R3-2 (C1–C4), E1–E10 | Open | — | Need new runs (v2 campaign; live arm is the authors'). |
