@@ -1,18 +1,18 @@
 \section{DISCUSSION}\label{sec:discussion}
 
 \subsection{Recommendations for Evaluating Governed Agents}
-The results support five practices, each grounded in a specific finding.
+We think the results support the following practices, and each is tied to a finding above.
 \begin{enumerate}
   \item \emph{State whether the model in the loop was real or mocked, and report both when both
-    exist.} In our campaign the two disagreed on all five metrics (Section~\ref{sec:livemock}); a
-    figure obtained with a mock characterizes the mock.
+    exist.} In our campaign the two disagreed on all five metrics (Section~\ref{sec:livemock}), so
+    a figure obtained with a mock mainly describes the mock.
   \item \emph{Score the decision, not only its speed.} The first-allowed-action clock stopped just as
     early for wrong mitigations as for correct ones (Section~\ref{sec:rq1}), and only the
     correct-mitigation metric exposed that the live system acts correctly in fewer than half of its
     runs.
   \item \emph{Include cheap non-LLM baselines.} Two idealized ones beat the agent system on recovery
-    time and manual interventions (Section~\ref{sec:comparators}); a comparison with static
-    orchestration alone would have hidden this.
+    time and manual interventions (Section~\ref{sec:comparators}), which a comparison with static
+    orchestration alone would have hidden.
   \item \emph{Grade safety claims with an oracle that shares no code with the mechanism under test,
     and pin and re-test the policy engine.} Ours found two contract-layer gaps the system's tests had
     missed, and a newer engine release failed open on cases the pinned one contained
@@ -22,19 +22,20 @@ The results support five practices, each grounded in a specific finding.
     pilot at the real settings caught a retired model before the campaign (Section~\ref{sec:l7}).
 \end{enumerate}
 For deployment, the decision-quality rate of $\NDeltaDecisionCorrectFull{}$ matters more than the
-headline MTTR. Together with the rise in manual-intervention requests, it gives no support for running
-this class of system unattended against real infrastructure. A graduated trust ladder (shadow,
-approval, and autonomous modes with a kill switch and an action cap) is the more defensible default;
-our implementation has one (Section~\ref{sec:notevaluated}), but we have not measured whether it works.
+headline MTTR. Taken with the rise in manual-intervention requests, it gives no support for running this
+class of system unattended against real infrastructure. A graduated trust ladder, with shadow,
+approval and autonomous modes, a kill switch and an action cap, seems the more defensible default, and
+our implementation has one (Section~\ref{sec:notevaluated}), although whether it works has not been
+measured.
 
 \subsection{The Manual-Intervention Mechanism Is Measured, Not Explained}
 Every configuration writes its escalations to the same
 \texttt{telemetry.\allowbreak manual\_\allowbreak interventions} table, so the rise is measured
-directly. Its cause is only partly known. The median human-resolved \texttt{full} run escalated
+directly. Why it rises is only partly understood. The median human-resolved \texttt{full} run escalated
 \NHumanEscalationsFull{} times (Table~\ref{tab:humancheck}), so re-escalation of an open fault on
 successive ticks contributes at least part of the increase; repeated denials ending in a hand-off may
-contribute the rest. Separating the two requires a per-tick trace of proposal outcomes that the
-current telemetry does not record, and we do not assume the answer favors the system.
+contribute the rest. Separating the two would need a per-tick trace of proposal outcomes, which the
+current telemetry does not record, and we see no reason to assume the answer would favor the system.
 
 \subsection{Limitations and Threats to Validity}\label{sec:limitations}
 
@@ -67,9 +68,9 @@ Oracle and policy by the same team & Unknown & Independence is in code, not peop
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:threats} lists the threats we know of. Four of them favor the agents and are discussed
-in Section~\ref{sec:rationale}, where we show that the negative findings are conservative with respect
-to them. Three need further comment.
+Table~\ref{tab:threats} lists the threats we are aware of. The four that favor the agents are
+discussed in Section~\ref{sec:rationale}, where we argue that the negative findings are conservative
+with respect to them; three others need a further word here.
 
 \emph{Cost measurement.} The metered term of~\eqref{eq:cost} is integrated between two resource
 samples per run, a window that spans the 300\,s loop for agent configurations but only seconds for
@@ -90,9 +91,10 @@ in the engine.
 
 \emph{Evidence gaps.} The cross-model harness and the trust core are implemented but not evaluated
 (Section~\ref{sec:notevaluated}), so nothing here is evidence for or against the base paper's
-model-independence claim~\cite{kirubakaran2025governing} or for the trust core's effectiveness. Both
-gaps are well-defined: a sweep over the same scenarios against at least two live providers, and a
-drill that engages the kill switch and a mode transition under load while timing both.
+model-independence claim~\cite{kirubakaran2025governing} or for the trust core's effectiveness. Closing
+either gap is a well-defined piece of work, namely a sweep over the same scenarios against at least
+two live providers, or a drill that engages the kill switch and a mode transition under load and times
+both.
 
 \subsection{What Would Change Our Conclusion}
 The most informative test would repeat the live-versus-mock comparison with a different provider and

@@ -9,11 +9,12 @@ loop~\cite{yao2022react}. RCACopilot~\cite{chen2024rcacopilot} and RCAgent~\cite
 apply tool-augmented LLMs to root-cause analysis at Microsoft and Alibaba Cloud, and
 OpsAgent~\cite{luo2025opsagent} runs multi-agent incident management at Lenovo; all three end with a
 suggested diagnosis, whereas the system studied here \emph{executes} the action and therefore needs a
-policy gate. The natural comparator is not only static orchestration. Orchestrators such as Airflow
-schedule and retry tasks but cannot reason about an unplanned failure, yet simple automation is not
-weak: Google's Autopilot~\cite{rzadca2020autopilot} manages a large share of Google's fleet without an
-LLM. Given the range of failure factors in real pipelines~\cite{foidl2024datapipeline}, a comparison
-with static orchestration alone cannot show that agents beat cheap automation.
+policy gate. Static orchestration is only one possible comparator. Orchestrators such as Airflow
+schedule and retry tasks and have no way to reason about an unplanned failure, but simple automation
+can still be strong; Google's Autopilot~\cite{rzadca2020autopilot}, which uses no LLM, manages a large
+share of Google's fleet. Given how many factors lie behind real pipeline
+failures~\cite{foidl2024datapipeline}, beating static orchestration says little about whether agents
+beat cheap automation.
 
 \subsection{Evaluation Validity and the Sim-to-Real Gap}
 Our central finding belongs to the literature on the sim-to-real gap for LLM agents. One framing
@@ -29,14 +30,14 @@ stress such as tool faults and rate limiting~\cite{gupta2026reliabilitybench}. T
 finds that even its best agent completes only about 30\% of consequential tasks in a high-fidelity
 simulated workplace, and a survey of more than 1{,}300 agentic benchmark
 papers~\cite{rystrom2026agentbenchmarks} finds none meeting basic procedural-validity criteria for
-public-sector deployment. Decision quality is a separate axis from speed:
+public-sector deployment. Speed and decision quality are also scored separately in recent work:
 AIOpsLab~\cite{chen2025aiopslab} grades cloud agents on detection, localization, and mitigation, and
 OpenSec~\cite{barnes2026opensec} reports false-positive containment-action rates of 82.5\% and 45\%
-for two frontier models. Our correct-mitigation metric follows the same reasoning. Generality across
-models is a third axis: a behavioral-backdoor detector lost 43.4 points of accuracy across six
+for two frontier models. Our correct-mitigation metric follows the same reasoning. Whether results
+carry over between models is less settled: a behavioral-backdoor detector lost 43.4 points of accuracy across six
 production LLMs~\cite{sanna2025crossllm}, and agent behavior on identical input varied with model
-version, weights release, serving provider, and system prompt~\cite{zhang2026towardagentic}. What we
-add is a controlled mock-versus-live comparison of one system through one code path.
+version, weights release, serving provider, and system prompt~\cite{zhang2026towardagentic}. We add to
+this literature a controlled comparison of mock and live runs of one system through one code path.
 
 \subsection{Runtime Policy, Autonomy, and Adversarial Testing}
 The policy gate runs on Open Policy Agent~\cite{opa}. The base design's safety case is that the
@@ -48,9 +49,9 @@ policies implement, and~\cite{zheng2026separating} separates an agent's \emph{pe
 its \emph{capability} on an enterprise data-engineering agent close to ours. Shutdown incentives
 motivate kill switches and graduated autonomy~\cite{hadfieldmenell2016offswitch}. Among adversarial
 benchmarks, AgentDojo~\cite{debenedetti2024agentdojo} and the Agent Security Bench~\cite{zhang2024asb},
-which reports attack success of up to 84.3\% against weak defenses, are closest to our corpus. We
-differ in the oracle: verdicts come from a separately written specification, not from the engine
-under test.
+which reports attack success of up to 84.3\% against weak defenses, are closest to our corpus. Our corpus
+differs mainly in its oracle, since the expected verdicts come from a separately written
+specification rather than from the engine being tested.
 
 \subsection{Fault Injection and Statistics}
 Deliberate fault injection is a standard resilience test~\cite{basiri2016chaos}; our seeded injector

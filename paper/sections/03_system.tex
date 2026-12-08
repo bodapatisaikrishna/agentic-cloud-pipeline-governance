@@ -50,7 +50,7 @@ unreachable the proposal is escalated, so nothing is ever allowed by default.
 
 \subsection{Layer 5: Execution and Audit}
 An intent row is committed before the executor starts and completed with the outcome afterwards, so
-a crash leaves a durable \texttt{executing} row rather than no record (lesson L2, Supplementary
+a process that crashes halfway through still leaves a durable \texttt{executing} row behind (lesson L2, Supplementary
 Section~S-I). Handlers selected by action type trigger DAG runs, clear tasks, or patch pool slots in
 Airflow, and perform rollbacks, quarantines, schema mappings, and desired-state updates in PostgreSQL.
 
@@ -60,8 +60,8 @@ with a median of \NHumanMedian{}\,s and $\sigma=\NHumanSigma{}$, values we picke
 measured; Section~\ref{sec:sensitivity} reports how much the headline results depend on them.
 
 \subsection{Implemented but Not Evaluated}\label{sec:notevaluated}
-Three further components exist in the code, with unit tests, but played no part in the campaign, so
-we describe what they do and make no claim about how well they work (details in Supplementary
+Three further components are in the code and have unit tests, but none of them was exercised in the
+campaign, so we can say what each does and nothing about how well it works (details in Supplementary
 Section~S-III). A \emph{cross-model harness} runs one scenario across a list of LLM backends and
 records decision correctness~\eqref{eq:decision}, latency, and tokens, which would test the base
 paper's model-independence claim~\cite{kirubakaran2025governing}; no sweep over real providers was
@@ -69,4 +69,4 @@ run. A \emph{trust core} adds graduated autonomy (\texttt{shadow}, \texttt{appro
 \texttt{autonomous} modes), a durable kill switch checked every tick, and an hourly per-target
 blast-radius cap; every campaign run used \texttt{autonomous} mode, so no mode transition or
 kill-switch latency was measured. Layer~7 adds an operator API, role-based access control, and a
-tenant registry for multi-tenant deployment.
+tenant registry, which together support multi-tenant deployment.

@@ -1,9 +1,9 @@
 \section{PRODUCTION-HARDENING LESSONS}\label{sec:lessons}
 
-The central finding has a non-statistical counterpart. The system had defects that its own test suite
-could not see, for the same reason the mock flatters the headline numbers: the path the tests
-exercised was not the path production takes. Each lesson below was found by an audit or an experiment,
-not by a failing test.
+The central finding has a less statistical counterpart. Several defects in the system were invisible
+to its own test suite, and probably for the same reason that the mock flatters the headline numbers,
+since the path the tests exercised was not the one production takes. Each lesson below came from an
+audit or an experiment rather than from a failing test.
 
 \subsection{L1--L5: Defects Behind the Test Suite}\label{sec:l1}
 Five lessons concern defects in the system itself and are given in full in the supplementary
@@ -43,9 +43,10 @@ failed.
 
 \subsection{L7: The Pilot Found a Retired Model}\label{sec:l7}
 An eight-run pilot at the real settings found within minutes that the provider had retired the
-monitoring agent's model (HTTP 410). Since monitoring is the detector in every agent configuration,
-the campaign would otherwise have measured the provider's retirement rather than the system; a short
-pilot with the real settings is the cheapest validity check for a long, paid experiment.
+monitoring agent's model (HTTP 410). Monitoring is the detector in every agent configuration, so
+without the pilot the campaign would have measured the provider's retirement of a model rather than the
+system, and the supervisor's guard against degraded calls would have caught it only after several
+wasted runs.
 
 \subsection{L8: The Simulated Engineer Rewarded Repeated Escalation}\label{sec:humanartifact}
 After the campaign we found a flaw in the on-call model that favors any configuration escalating

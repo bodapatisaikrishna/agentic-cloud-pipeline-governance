@@ -2,22 +2,25 @@
 
 We re-implemented a policy-gated multi-agent design for governing cloud data pipelines and evaluated
 it with a live remote model, a deterministic mock, explicit non-LLM comparators, an adversarial corpus
-graded by an independent oracle, and sensitivity analyses. The design is only partly supported. Its
-lower recovery time and cost against static orchestration are not attributable to the agents: a flaw
+graded by an independent oracle, and sensitivity analyses. The evidence supports the design only in
+part. Its lower recovery time and cost against static orchestration cannot be attributed to the agents,
+because a flaw
 in the simulated engineer produces most of the first and an assumed provisioning gap most of the
 second. Manual-intervention requests rise, two idealized non-LLM responders recover faster, and the
 live system chooses an accepted mitigation in fewer than half of its runs although it is told which
 fault occurred. The policy gate contains the adversarial corpus, but only after two contract-layer
 fixes and only on the pinned policy-engine release.
 
-The most consequential result concerns the evaluation rather than the design. Through the same code
-path, the deterministic mock and the live model reached different conclusions: median recovery times
+In our judgment the most consequential result concerns the evaluation rather than the design. Run
+along the same code path, the deterministic mock and the live model led to quite different
+conclusions, with median recovery times
 of \NLiveVsMockMttrSMock{}\,s and \NLiveVsMockMttrSLive{}\,s, a gap set mostly by escalation rather
 than model latency, and a perfect correct-mitigation score under the mock that the live model did not
 approach. Because the mock is oracle-like, this gap is an upper bound on what a mock can hide; because
 our other simplifications favor the live agents, the live system's shortfalls are, if anything,
-understated. We draw no conclusion about LLM agents in operations generally. For this class of system,
-a governance claim should state how it was evaluated, and mock and live numbers should be treated as
+understated. We have kept the practical conclusion narrow and draw nothing from it about LLM agents in
+operations generally; what it does imply, for this class of system, is that a governance claim should
+state how it was evaluated, and mock and live numbers should be treated as
 separate findings until both have been measured.
 
 Future work has two parts. The first is the evidence this campaign lacks: a live cross-model sweep,

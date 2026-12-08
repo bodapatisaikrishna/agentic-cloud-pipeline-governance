@@ -138,16 +138,16 @@ on the same target.
 \section{LLM Accounting and Provenance}\label{sup:accounting}
 \emph{Accounting.} When a snapshot has already been seen in the same run, its proposal is served from
 an in-run cache, and summing per-action token columns would then count one real call more than once.
-Real calls, cache hits, degraded proposals, invalid outputs, tokens, and latency are therefore counted
-where a call is made or skipped. A proposal is degraded if the budget has run out, the provider is
+We therefore count real calls, cache hits, degraded proposals, invalid outputs, tokens and latency at
+the point where a call is made or skipped. A proposal is degraded if the budget has run out, the provider is
 unavailable, or it replays an earlier degradation. The pilot showed that caching a transient provider
 failure let a single rate-limit episode degrade every later identical snapshot; transient failures are
 no longer cached, and the degraded count is tracked separately.
 
 Table~\ref{tab:sup_llm} gives the median per-run usage of each agent configuration. Over the campaign
 the degraded and invalid rates are both zero: no run exhausted its budget or met a provider outage,
-and no output that failed the schema reached the final runs. This holds for this campaign and is not
-guaranteed in general. Across the \NRunsLive{} live-arm runs the agents made \NLlmCallsTotal{} real
+and no output that failed the schema reached the final runs. That holds for this campaign, and we would
+not expect it to hold in general. Across the \NRunsLive{} live-arm runs the agents made \NLlmCallsTotal{} real
 calls and consumed \NApiTokensTotal{} API tokens; the largest run used \NApiTokensMaxRun{} tokens
 against a cap of \NBudgetTokens{}, and at most \NLlmCallsMaxRun{} calls against a cap of
 \NBudgetCalls{}. Per-run model latency is small relative to the 300\,s control loop. We do not convert

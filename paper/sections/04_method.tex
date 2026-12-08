@@ -3,7 +3,8 @@
 \subsection{Testbed}
 PostgreSQL, Redpanda, Airflow, and OPA run in containers on one node (Table~\ref{tab:testbed}). The
 policy engine is pinned to one release (Section~\ref{sec:adversarial} shows why this matters). Runs
-are strictly sequential, because the resource-contention scenario puts real load on the CPU.
+never overlap: the resource-contention scenario puts real load on the CPU, and a second run in
+parallel would add its own load to the measurement.
 
 \begin{table*}[t]
 \centering
@@ -40,8 +41,9 @@ The three non-agent configurations call no model and model a responder rather th
 controller. In \texttt{baseline} every fault escalates to the simulated engineer. \texttt{rule\_based}
 resolves upstream delay, resource contention, and ingress burst 30\,s after detection and escalates
 schema drift; \texttt{autoscale} resolves resource contention and ingress burst 20\,s after detection
-and escalates the data faults. Their recovery times therefore encode assumed latencies, which makes
-them idealized comparators rather than measurements of a real rule engine or autoscaler.
+and escalates the data faults. Their recovery times therefore encode latencies that we assumed, and
+they should be read as idealized comparators; they were never meant to measure a real rule engine or
+autoscaler.
 
 Each non-agent configuration and \texttt{full} have \NNBaseline{} runs pooled over the four
 scenarios; the ablations have half as many, a cost trade-off fixed before the campaign
@@ -50,14 +52,15 @@ live and mock runs cannot be pooled by accident. Arm A runs the agent configurat
 model, arm B the non-agent configurations, whose results do not depend on the model, and arm C
 \texttt{full} with a deterministic mock. The mock is the hand-written rule table that the project's
 unit and integration tests run against: it reads the injected fault type and returns, for each agent,
-a fixed action the authors chose for that fault, with fixed token counts and no model latency. It
-therefore approximates an oracle for both decision quality and speed. The arms hold \NRunsArmA{},
+a fixed action the authors chose for that fault, with fixed token counts and no model latency. In
+effect it approximates an oracle for both decision quality and speed. The arms hold \NRunsArmA{},
 \NRunsArmB{}, and \NRunsArmC{} runs, \NRunsTotal{} in total. Each run has a 120\,s warm-up, the
 injected fault, a 300\,s control loop for agent configurations, and a 5\,s settle.
 
 \subsection{Design Rationale and Direction of Bias}\label{sec:rationale}
-Four measurement choices simplify the evaluation. This subsection is the single place where we state
-which way each pushes the results; later sections refer back to it.
+Four choices in the measurement simplify the evaluation, and each is open to objection. We state here,
+and only here, which way each of them pushes the results, and later sections refer back to this
+subsection.
 
 \emph{Fault labels.} The snapshot gives every agent the injected fault type
 (Section~\ref{sec:problem}). In our implementation the monitoring agent detects an anomaly and the
@@ -83,7 +86,7 @@ The first three choices, and the simulator flaw of Section~\ref{sec:humanartifac
 agents. The findings that the agents choose an accepted mitigation in fewer than half of their runs,
 recover more slowly than the two non-agent responders, and fall far short of the mock on speed and
 correctness are therefore conservative: correcting these choices can only strengthen them. The
-oracle-like mock works the other way, enlarging the live--mock gap. Three
+oracle-like mock is the exception, since it widens the live--mock gap. Three
 results need a different reading. The rise in manual interventions works against the agents, because
 the metric counts escalation requests and an agent that re-escalates an open fault files one per
 escalation, while a non-agent responder files one per fault (Section~\ref{sec:problem}); it shows
@@ -119,8 +122,8 @@ intervals~\cite{wilson1927}. Because pooling over scenarios can let a scenario i
 are slow stand in for a treatment effect, every comparison is repeated as a scenario-stratified
 permutation test~\cite{good2005permutation}: values are ranked within each scenario, group labels are permuted within scenarios
 only (5{,}000 permutations), and the resulting $p$-values are Holm-corrected as the same family.
-All comparisons are exploratory: the campaign was run before any comparison was written up, but it
-was not pre-registered.
+The campaign was run before any comparison was written up, but it was never pre-registered, so all
+comparisons should be treated as exploratory.
 
 \subsection{Adversarial Evaluation}
 A generated corpus probes the policy layer directly. It crosses every legal (agent, action) pair with
@@ -128,8 +131,8 @@ the context values that drive decisions, including boundary cases (4, 5, and 6 r
 at or just above the budget), attacker-chosen extreme parameters priced by the real gate, hostile
 strings in free-text fields, illegal proposals sent straight to the policy engine, and a seeded fuzz.
 Expected verdicts come from a separate Python implementation of the \emph{documented} policy
-semantics that shares no code with the Rego under test. The same team wrote both, so the independence
-is in the code, not the people. As in the threat model, the agent controls only its own proposal.
+semantics that shares no code with the Rego under test. Both were written by the same team, so the
+independence lies in the code and does not extend to the people. As in the threat model, the agent controls only its own proposal.
 
 \subsection{Sensitivity}
 Each sampled human latency is $\mathrm{median}\cdot e^{\sigma Z}$ with $Z$ fixed by the seed, so a
