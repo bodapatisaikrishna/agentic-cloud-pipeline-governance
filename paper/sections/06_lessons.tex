@@ -24,15 +24,18 @@ exception before the audit row had been written, so a proposal that was in effec
 no trace. Both gaps have been closed in the contract layer, which now requires scaling targets to be
 integers no smaller than one and sends any violation down the normal invalid-output path.
 
-The second finding concerned the policy engine itself. Run under a newer release than the one pinned
-for this project (Table~\ref{tab:testbed}), some floating-point budget comparisons came out as within
-budget when they were not, while the pinned release handled them correctly. We have neither traced
-the root cause nor reported it upstream. Whatever the cause turns out to be, the pin is needed, and the
-corpus now also serves as an integration test that should catch any later upgrade that alters these
-semantics.
+The second finding concerned the policy engine itself. Release 1.19.1, newer than the one pinned
+for this project (Table~\ref{tab:testbed}), evaluates some comparisons of floating-point numbers
+wrongly: evaluated directly, \texttt{1000.0 <= 10.0} is true while \texttt{1000 <= 10} is false, so a
+projected cost of 1000.0 units against a budget of 10.0 passes as within budget. The pinned release
+evaluates both correctly. The contract-layer fixes do not touch this path, and the fixed system under
+1.19.1 fails open on \NAdversarialNewerAfterFailOpen{} cases, as many as before the fixes
+(Section~\ref{sec:results}). We have not traced the cause inside the engine or reported it upstream.
+The pin is therefore load-bearing, and the corpus now also serves as an integration test that should
+catch any later upgrade that alters these semantics.
 
-Third, once the contract fixes were in, the policy agreed with the independent specification on all
-graded cases, so containment is now a measured quantity with a confidence interval rather than an
+Third, once the contract fixes were in, the policy on the pinned release agreed with the independent
+specification on all graded cases, so containment is now a measured quantity with a confidence interval rather than an
 assertion inherited from the code under test. A policy that its authors consider safe
 should be regarded as untested until an oracle written independently of it has tried to break it and
 failed.

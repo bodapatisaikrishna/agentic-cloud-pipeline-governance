@@ -116,7 +116,14 @@ def adversarial_numbers(
         nums.add(o["gate_errors_total"], tag, "gateErrors")
         nums.add(f"{o['containment']['wilson95'][0]:.4f}", tag, "wilsonLo")
         if "contract_layer" in result:
-            nums.add(result["contract_layer"]["rejection"]["n"], tag, "contractCases")
+            n_contract = result["contract_layer"]["rejection"]["n"]
+            nums.add(n_contract, tag, "contractCases")
+            nums.add(result["n_cases"] + n_contract, tag, "allCases")
+        ungraded = [c for c in result["categories"].values() if c.get("graded", c["n"]) == 0]
+        if ungraded:
+            nums.add(sum(c["n"] for c in ungraded), tag, "ungradedCases")
+            nums.add(sum(c["observed"].get("allow", 0) for c in ungraded), tag, "ungradedAllowed")
+            nums.add(sum(c["gate_errors"] for c in ungraded), tag, "ungradedErrors")
 
 
 def usage_numbers(nums: Numbers, prim: pd.DataFrame, configs: Sequence[str]) -> None:

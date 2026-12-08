@@ -17,9 +17,9 @@ deterministic mock mapping each fault type to its accepted mitigation scores
 \NLiveVsMockMttrSLive{}\,s live, a gap set mostly by escalation to the simulated engineer, not by
 model latency (median \NLlmLatencyMedianFull{}\,s per run). Such a mock supports conclusions the
 live system does not.
-Graded against an oracle independent of the policy code, a generated adversarial corpus of
-$\NAdversarialCases{}$ cases yields containment $\geq\NAdversarialWilsonLo{}$, but only after two
-contract-layer gaps it exposed were fixed. The evidence is limited to one host, synthetic
+Graded by an independent oracle, a generated adversarial corpus yields containment
+$\geq\NAdversarialWilsonLo{}$ on the pinned policy-engine release, but only after two contract-layer
+gaps it exposed were fixed. The evidence is limited to one host, synthetic
 data, a simulated engineer, one model family, and modeled baselines.
 \end{abstract}
 

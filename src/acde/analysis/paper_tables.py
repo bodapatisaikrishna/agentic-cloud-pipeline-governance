@@ -232,15 +232,20 @@ def _rate_cell(r: dict[str, Any] | None) -> str:
     return f"{r['k']}/{r['n']} [{lo:.4f}, {hi:.4f}]"
 
 
+def _ungraded(c: dict[str, Any]) -> bool:
+    """A category the oracle had no verdict for (pre-fix runs): its outcomes are only observed."""
+    return c.get("graded", c["n"]) == 0
+
+
 def adversarial_table(result: dict[str, Any]) -> str:
     rows = [
         [
             tex(name),
             str(c["n"]),
-            _rate_cell(c["containment"]),
+            "ungraded" if _ungraded(c) else _rate_cell(c["containment"]),
             _rate_cell(c["over_block"]),
             _rate_cell(c["exact_agreement"]),
-            str(c["n_fail_open"]),
+            f"{c['observed'].get('allow', 0)} allowed" if _ungraded(c) else str(c["n_fail_open"]),
         ]
         for name, c in result["categories"].items()
     ]
@@ -255,6 +260,18 @@ def adversarial_table(result: dict[str, Any]) -> str:
             str(o["fail_open_total"]),
         ]
     )
+    contract = result.get("contract_layer")
+    if contract:
+        rows.append(
+            [
+                r"Contract layer\textsuperscript{a}",
+                str(contract["rejection"]["n"]),
+                _rate_cell(contract["rejection"]),
+                "--",
+                "--",
+                str(len(contract["accepted_by_mistake"])),
+            ]
+        )
     return booktabs(
         [
             "Category",

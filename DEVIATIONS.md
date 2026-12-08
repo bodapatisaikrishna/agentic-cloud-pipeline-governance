@@ -2789,3 +2789,26 @@ it is not in the committed v1 export, and adding it means touching frozen code);
 break-evens only for `rule_based` and `autoscale` (kept as the reading, but the table still lists
 every configuration with "none" where applicable). **Limit.** The 60 s proxy misclassifies any
 self-resolved run slower than 60 s; the paper states this.
+
+## D-112 — Post-fix adversarial corpus re-graded under OPA 1.19.1; contract layer in Table VIII
+
+**Decision.** The fixed corpus (commit `397be23`, clean tree) was re-graded against a local
+Homebrew OPA 1.19.1 server (`opa run --server --addr localhost:8181 infra/opa/policies`); the result
+is `paper/data/adversarial_after_fix_opa1.19.1_homebrew.json` and feeds
+`paper_artifacts --adversarial-newer-after`. Table VIII now carries a contract-layer row and the
+paper reports the corpus composition (5,631 cases in both passes: 5,575 gate-graded + 56 contract
+before the fixes, 5,547 + 84 after), plus the pre-fix outcome of the two ungraded categories
+(8/8 operational-floor and 6/20 malformed cases allowed, 14 gate errors).
+
+**Finding.** Under 1.19.1 the fixed system fails open on the same 38 cases as before the fixes
+(D-104f item 2): the fixes are in the contract layer and the Rego is unchanged. Every one compares a
+projected cost with a remaining budget where both are float powers of ten and the cost is larger
+(1000.0 vs 10.0, 1e9 vs 100.0, 1000.0 vs 1.0). `opa eval '1000.0 <= 10.0'` returns `true` on
+1.19.1 and `opa eval '1000 <= 10'` returns `false`, a minimal reproduction independent of this
+project. Cause inside the engine not traced; not reported upstream (a public report is the user's
+call). Containment is therefore claimed for the pinned 0.68.0 only.
+
+**Why (round-3 review M-R3-2, M-R3-3).** The pre-fix containment excluded exactly the categories that
+exposed the gaps, the post-fix gate had never been graded under the release that failed open, and the
+"floating-point" attribution was untraced. *Alternative:* pin-only statement without re-grading
+(rejected: the reviewer asked whether the fix holds under 1.19.1, which needed the run).

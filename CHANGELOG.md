@@ -12,6 +12,10 @@ per phase, `v1.0.0` at Phase 9.
 - Live-vs-mock MTTR reported as a difference with Cliff's delta and decomposed into model
   latency (median 15 s per run) and escalation to the simulated engineer; the 1,219x ratio and the
   "absence of model calls" reading are removed (M-R3-1).
+- Adversarial corpus: post-fix re-grade under OPA 1.19.1 (still 38 fail-opens, all float
+  power-of-ten budget comparisons; minimal `opa eval` reproduction), contract-layer row and corpus
+  composition in Table VIII, pre-fix ungraded categories reported, new Supplementary Section S-II
+  with the three other tables (D-112, M-R3-2, M-R3-3).
 
 ### Paper (reviewer points closed without new runs)
 - Scenario-stratified permutation tests for all 28 comparisons (all verdicts hold), manual

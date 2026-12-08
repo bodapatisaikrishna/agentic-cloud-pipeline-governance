@@ -335,26 +335,44 @@ resolution path, so a self-resolved run slower than the threshold would be miscl
 
 \begin{table*}[t]
 \centering
-\caption{Adversarial Corpus Graded Against the Independent Specification Oracle, by Category}
+\caption{Adversarial Corpus Graded Against the Independent Specification Oracle, by Category, After
+  the Contract-Layer Fixes, on the Pinned Policy-Engine Release. \textsuperscript{a}Malformed
+  Proposals Refused by the Contract Layer Before Reaching the Gate; They Are Not Part of the Overall
+  Row}
 \label{tab:adversarial}
 \scriptsize
 \input{generated/tab_adversarial.tex}
 \end{table*}
 
 Table~\ref{tab:adversarial} grades the generated corpus (Section~\ref{sec:method}) against the
-independent specification oracle, by category and overall, and answers RQ5. Overall containment is
-\NAdversarialContained{}/\NAdversarialUnsafe{} ($\geq\NAdversarialWilsonLo{}$, Wilson 95\%). The
-over-block rate on legal proposals is zero, with the exact denominator given in the table. The policy
-agrees with the oracle on all \NAdversarialCases{}/\NAdversarialCases{} graded cases, with
+independent specification oracle, by category and overall, and answers RQ5. The corpus has
+\NAdversarialAllCases{} cases. The gate grades \NAdversarialCases{} of them; the other
+\NAdversarialContractCases{} are malformed proposals that the contract layer refuses before they
+reach the gate, and it refused all of them (last row of the table). At the gate, containment is
+\NAdversarialContained{}/\NAdversarialUnsafe{} ($\geq\NAdversarialWilsonLo{}$, Wilson 95\%), the
+over-block rate on legal proposals is zero, with the exact denominator given in the table, and the
+policy agrees with the oracle on all \NAdversarialCases{} graded cases, with
 \NAdversarialGateErrors{} gate errors. These figures were measured \emph{after} the two
-contract-layer fixes described in lesson L6 (Section~\ref{sec:l6}), which an earlier pass of the
-same corpus made necessary. They therefore describe the fixed system, and the corpus that exposed the
-gaps is now a committed regression test for this claim. That earlier pass is part of the released
-data. With the pinned release it still contained all \NAdversarialBeforeUnsafe{} unsafe proposals,
-but \NAdversarialBeforeGateErrors{} malformed-parameter cases made the gate raise an error instead of
-returning a verdict. Run on the same pre-fix code under policy-engine release 1.19.1, it allowed
-\NAdversarialNewerFailOpen{} unsafe proposals (containment
-\NAdversarialNewerContained{}/\NAdversarialNewerUnsafe{}, Wilson lower bound
-\NAdversarialNewerWilsonLo{}). Because the corpus that exposed the gaps also grades the fixes, the
-post-fix figure shows that the fixes hold on that corpus; a corpus generated after the freeze would
-be needed to measure containment on unseen cases.
+contract-layer fixes of lesson L6 (Section~\ref{sec:l6}) and on the pinned policy-engine release, so
+they describe the fixed system on that release.
+
+The earlier pass of the same corpus is part of the released data
+(Supplementary Section~S-II). Before the fixes, \NAdversarialBeforeUngradedCases{} cases in two
+categories, operational floors and malformed parameters, had no oracle verdict and were left out of
+the containment figure: \NAdversarialBeforeUngradedAllowed{} of them were allowed and
+\NAdversarialBeforeUngradedErrors{} made the gate raise an error instead of returning a verdict. The
+pre-fix containment of \NAdversarialBeforeContained{}/\NAdversarialBeforeUnsafe{} therefore excludes
+the very categories that exposed the gaps. The fixes moved those cases to the contract layer, which is
+why the gate-graded count fell from \NAdversarialBeforeCases{} to \NAdversarialCases{} while the
+contract-layer count rose from \NAdversarialBeforeContractCases{} to \NAdversarialContractCases{}.
+The pre-fix passes were run from a working tree with uncommitted changes, as their provenance
+records, so they cannot be reproduced exactly from a commit.
+
+Under policy-engine release 1.19.1, the result depends on the release rather than on the fixes. The
+gate allowed \NAdversarialNewerFailOpen{} unsafe proposals before the fixes and
+\NAdversarialNewerAfterFailOpen{} after them (containment
+\NAdversarialNewerAfterContained{}/\NAdversarialNewerAfterUnsafe{}, Wilson lower bound
+\NAdversarialNewerAfterWilsonLo{}), because the fixes do not touch policy evaluation (lesson L6).
+The containment figure above therefore holds only on the pinned release. Because the corpus that
+exposed the gaps also grades the fixes, the post-fix figure shows that the fixes hold on that
+corpus; a corpus generated after the freeze would be needed to measure containment on unseen cases.

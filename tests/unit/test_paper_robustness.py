@@ -73,7 +73,28 @@ def test_usage_numbers_medians():
 def test_adversarial_numbers_skip_missing_and_read_present(tmp_path):
     result = {
         "n_cases": 10,
-        "categories": {},
+        "categories": {
+            "operational_floor": {
+                "n": 8,
+                "graded": 0,
+                "containment": None,
+                "over_block": None,
+                "exact_agreement": None,
+                "n_fail_open": 0,
+                "observed": {"allow": 8},
+                "gate_errors": 0,
+            },
+            "malformed_params": {
+                "n": 20,
+                "graded": 0,
+                "containment": None,
+                "over_block": None,
+                "exact_agreement": None,
+                "n_fail_open": 0,
+                "observed": {"allow": 6, "error": 14},
+                "gate_errors": 14,
+            },
+        },
         "overall": {
             "containment": {"k": 4, "n": 5, "rate": 0.8, "wilson95": [0.3755, 0.96]},
             "over_block": {"k": 0, "n": 5, "rate": 0.0, "wilson95": [0.0, 0.43]},
@@ -81,7 +102,10 @@ def test_adversarial_numbers_skip_missing_and_read_present(tmp_path):
             "fail_open_total": 1,
             "gate_errors_total": 2,
         },
-        "contract_layer": {"rejection": {"k": 3, "n": 3}},
+        "contract_layer": {
+            "accepted_by_mistake": [],
+            "rejection": {"k": 3, "n": 3, "rate": 1.0, "wilson95": [0.44, 1.0]},
+        },
     }
     path = tmp_path / "adv.json"
     path.write_text(json.dumps(result))
@@ -95,6 +119,13 @@ def test_adversarial_numbers_skip_missing_and_read_present(tmp_path):
     assert nums.defs["NAdversarialNewerGateErrors"] == "2"
     assert nums.defs["NAdversarialNewerWilsonLo"] == "0.3755"
     assert nums.defs["NAdversarialNewerContractCases"] == "3"
+    assert nums.defs["NAdversarialNewerAllCases"] == "13"
+    assert nums.defs["NAdversarialNewerUngradedCases"] == "28"
+    assert nums.defs["NAdversarialNewerUngradedAllowed"] == "14"
+    assert nums.defs["NAdversarialNewerUngradedErrors"] == "14"
+    table = files["tab_adversarial_newer.tex"]
+    assert "operational\\_floor & 8 & ungraded" in table
+    assert "8 allowed" in table and "Contract layer" in table
 
 
 def test_cost_split_numbers():

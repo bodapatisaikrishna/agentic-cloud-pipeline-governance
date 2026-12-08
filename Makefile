@@ -149,5 +149,6 @@ paper-repro-quick:  ## D-104/ARTIFACT.md: regenerate every paper table/figure/nu
 	$(UV) python -m acde.analysis.paper_artifacts --root paper/data --out paper/generated \
 	    --adversarial paper/data/adversarial.json \
 	    --adversarial-before paper/data/adversarial_before_fix_opa0.68.0.json \
-	    --adversarial-newer paper/data/adversarial_before_fix_opa1.19.1_homebrew.json --allow-unclean
+	    --adversarial-newer paper/data/adversarial_before_fix_opa1.19.1_homebrew.json \
+	    --adversarial-newer-after paper/data/adversarial_after_fix_opa1.19.1_homebrew.json --allow-unclean
 	$(MAKE) -C paper paper

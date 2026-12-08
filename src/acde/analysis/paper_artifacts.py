@@ -195,6 +195,7 @@ def build(
     adversarial: Path | None = None,
     adversarial_before: Path | None = None,
     adversarial_newer: Path | None = None,
+    adversarial_newer_after: Path | None = None,
     *,
     strict: bool = True,
     seed: int = 20260921,
@@ -257,6 +258,7 @@ def build(
             "adversarial": adversarial,
             "adversarial_before": adversarial_before,
             "adversarial_newer": adversarial_newer,
+            "adversarial_newer_after": adversarial_newer_after,
         },
     )
     files["numbers.tex"] = nums.render()
@@ -389,6 +391,7 @@ def main() -> None:  # pragma: no cover - CLI
     parser.add_argument("--adversarial", default=None)
     parser.add_argument("--adversarial-before", default=None)
     parser.add_argument("--adversarial-newer", default=None)
+    parser.add_argument("--adversarial-newer-after", default=None)
     parser.add_argument("--allow-unclean", action="store_true")
     parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
     args = parser.parse_args()
@@ -403,6 +406,7 @@ def main() -> None:  # pragma: no cover - CLI
         Path(args.adversarial) if args.adversarial else None,
         Path(args.adversarial_before) if args.adversarial_before else None,
         Path(args.adversarial_newer) if args.adversarial_newer else None,
+        Path(args.adversarial_newer_after) if args.adversarial_newer_after else None,
         strict=not args.allow_unclean,
     )
     print(f"wrote {len(hashes)} artifacts to {args.out}")

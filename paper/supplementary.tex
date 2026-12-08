@@ -1,10 +1,13 @@
 \documentclass[journal]{IEEEtran}
 \usepackage{amsmath,amssymb}
+\usepackage{booktabs}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 \usepackage{cite}
 \renewcommand{\thesection}{S-\Roman{section}}
+\renewcommand{\thetable}{S-\Roman{table}}
+\input{generated/numbers.tex}
 
 \title{Supplementary Material for ``Mock Versus Live: An Independent Evaluation of a Policy-Gated
 Multi-Agent Design for Cloud Data-Pipeline Governance''}
@@ -67,6 +70,41 @@ now go through a single connection-pool accessor, which the test setup patches t
 we removed one essential mock to check the guard, six tests failed within seconds and each one named
 the cause. A bug that has been fixed four times in four places is a sign that the
 mechanism producing it needs to change.
+
+\section{Adversarial Corpus Before the Fixes and Under Another Policy-Engine Release}\label{sup:adversarial}
+Tables~\ref{tab:sup_adv_before}--\ref{tab:sup_adv_newer_after} complete Table~VIII of the paper,
+which grades the corpus after the two contract-layer fixes on the pinned policy-engine release
+(0.68.0). Before the fixes, the operational-floor and malformed-parameter categories had no oracle
+verdict; their rows give what the gate did with them instead. Under release 1.19.1 the gate fails
+open on the same \NAdversarialNewerAfterFailOpen{} cases before and after the fixes. In every one,
+the projected cost and the remaining budget are both floating-point powers of ten with the cost the
+larger, such as 1000.0 against 10.0 or $10^9$ against 100.0 (main paper, lesson L6).
+The contract-layer row counts malformed proposals refused before they reach the gate; it is not part
+of the overall row.
+
+\begin{table*}[!t]
+\centering
+\caption{Before the Fixes, Pinned Release 0.68.0}
+\label{tab:sup_adv_before}
+\scriptsize
+\input{generated/tab_adversarial_before.tex}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Before the Fixes, Release 1.19.1}
+\label{tab:sup_adv_newer}
+\scriptsize
+\input{generated/tab_adversarial_newer.tex}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{After the Fixes, Release 1.19.1}
+\label{tab:sup_adv_newer_after}
+\scriptsize
+\input{generated/tab_adversarial_newer_after.tex}
+\end{table*}
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
