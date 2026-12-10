@@ -22,7 +22,7 @@ arXiv:2512.23737, *"Governing Cloud Data Pipelines with Agentic AI"* (Kirubakara
   switch, blast-radius cap), an operator API and dashboard, RBAC and multi-tenancy, connectors
   (Airflow/Prefect), a Helm chart, an adversarial corpus, and a cross-model harness.
 - **GitHub:** https://github.com/bodapatisaikrishna/agentic-cloud-pipeline-governance (branch `main`)
-- **Authors (paper order):** B Sai Krishna, Vignes VM, I Mahalakshmi, Sri Harini MP.
+- **Authors (paper order):** B Sai Krishna, Vignes VM, I Mahalakshmi, Sri Harini MP, Keerthika T.
 
 ## 2. Current status (2026-10-09)
 
