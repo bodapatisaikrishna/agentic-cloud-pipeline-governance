@@ -27,7 +27,7 @@ the original claims:
   recovered faster than the agents.
 - After the campaign we found that the simulated on-call engineer rewarded repeated escalation,
   which accounts for most of the measured recovery-time gain. The manuscript reports this openly
-  (Section VII-H) with generated numbers, and the corrected simulator is in the public repository.
+  (Section VII-D, lesson L8) with generated numbers, and the corrected simulator is in the public repository.
 - An adversarial corpus graded against an independent oracle exposed two contract-layer gaps; after
   the fixes, all 3,867 unsafe cases among 5,547 generated were contained (Wilson 95% lower bound
   0.9990).

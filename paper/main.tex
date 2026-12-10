@@ -1,5 +1,10 @@
 \documentclass[journal]{IEEEtran}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath}
+% Times text and math: tectonic runs XeTeX, which cannot load IEEEtran's ptm fonts.
+\usepackage[varg]{newtxmath}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=MatchLowercase]
 \usepackage{booktabs}
 \usepackage{algorithm}
 \usepackage{algorithmic}
