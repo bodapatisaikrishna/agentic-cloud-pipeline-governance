@@ -36,7 +36,7 @@ arXiv:2512.23737, *"Governing Cloud Data Pipelines with Agentic AI"* (Kirubakara
 
 ## 3. The paper (main active work)
 
-**Title:** *An Evaluation of a Policy-Gated Agentic Framework for Autonomous Governance of Cloud Data Pipelines*
+**Title:** *Beyond Mock Evaluation: A Live-Model Assessment of Policy-Bounded LLM Agents for Cloud Data Pipeline Operations*
 
 **Central thesis:** the same system run through the same code path produces very different results
 under a deterministic **mock** LLM than under a **live** LLM. A mock evaluation therefore cannot
