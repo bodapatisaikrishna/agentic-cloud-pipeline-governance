@@ -1,0 +1,218 @@
+\section*{Methods}
+
+\subsection*{Setting and policy gate}
+A pipeline emits a telemetry snapshot $s_k$ at each control tick $k$. The tick period was 2\,s in the
+campaign (the default is 15\,s), so a 300\,s control loop contains 150 ticks. A shorter tick lets the
+monitoring agent detect a fault sooner, which shortens agent recovery time, and lets an agent
+re-escalate an open fault more often, which raises its count of manual-intervention requests; the
+tick was not varied. A fault $f$ is injected at time $t_f$, detected at $t_d \ge t_f$ and resolved at
+$t_r \ge t_d$, by an executed mitigation or by the on-call engineer. A configuration $\pi$ maps
+snapshots to actions. In an agent configuration each enabled agent $g$ proposes an action
+$a = (g, \text{type}, \text{target}, \text{params}, \text{justification}, \text{confidence})$ from a
+typed action space $\mathcal{A}$. A policy gate $G$ decides each proposal from a context
+$c = (m, B, n, \kappa, v)$ that the system builds outside the agent's influence: $m$ is the projected
+marginal cost of the action, $B$ the remaining budget, $n$ the number of actions the proposing agent
+has recorded over the past ten minutes, $\kappa$ the schema-compatibility class, and $v$ is set when a
+prior version exists. The gate returns allow, deny, escalate or allow-and-notify. The snapshot also
+lists every open fault with its injected type.
+
+The gate applies a rate limit before any agent-specific policy and fails toward the human:
+\begin{equation}
+  G(a,c) = \textsc{deny} \quad \text{if } n \ge n_{\max}, \qquad n_{\max}=5.
+  \label{eq:rate}
+\end{equation}
+A proposal that matches no policy pack, or that cannot be evaluated because the policy engine is
+unreachable, is escalated rather than allowed. A scaling action passes the cost policy only if
+\begin{equation}
+  m \le 0 \quad \text{or} \quad m \le B.
+  \label{eq:budget}
+\end{equation}
+The first condition is needed because $B$ can be negative once the budget is exhausted, and a
+scale-down, whose marginal cost is non-positive, should always pass. Rollback is permitted only when
+$v$ holds, and a schema change only when $\kappa$ is backward-compatible. These four rules are
+implemented as Rego policy packs evaluated by Open Policy Agent~\cite{opa}.
+
+\subsection*{System}
+The data plane is a batch pipeline in Apache Airflow that ingests a dataset derived from
+TPC-DS~\cite{poess2002tpcds} into versioned warehouse partitions, plus a streaming consumer that reads
+from a Redpanda topic. All telemetry (pipeline metrics, resource usage, agent actions, failure events
+and manual interventions) is written to PostgreSQL, from which every metric is reconstructed. The
+monitoring agent is the detector and is enabled in every agent configuration. The optimization agent
+scales workers or pool slots or reprioritizes work; the schema agent accepts compatible schema changes
+and contains breaking ones; and the recovery agent retries, replays, rolls back, recomputes partially
+or hands the fault to the engineer. An agent's only output is a validated \texttt{ProposedAction}; a
+typed schema rejects any action type outside the agent's allowlist and, after the adversarial
+findings, any scaling target that is not an integer of at least one. Output that fails validation is
+logged and counted, and that agent's turn becomes \texttt{no\_action}. Agents never emit or execute
+code. Each control tick proceeds as follows: (1) record a heartbeat and check the kill switch;
+(2) run the monitoring agent, which detects faults and stamps $t_d$; (3) if a fault is open, collect
+one proposal from each enabled reactive agent (schema, recovery, optimization), dropping
+\texttt{no\_action}; (4) for each contested target keep the proposal with the highest agent priority
+(recovery, then schema, then optimization) and confidence; (5) for each winning proposal, skip it if
+the target lock is held or the blast-radius cap is reached, otherwise evaluate $G(a,c)$, commit an
+intent row to the audit log, execute the action if allowed or hand it to the engineer if escalated, and
+complete the audit row with the outcome. Writing the intent row before execution means that a crash
+mid-action still leaves a durable record. The non-agent configurations skip this loop and resolve
+faults directly.
+
+\subsection*{Simulated engineer}
+No real engineer was on call. Escalations were resolved by a simulator after a seeded log-normal
+delay with median \NHumanMedian{}\,s and $\sigma=\NHumanSigma{}$, values chosen rather than measured;
+the Results report how much the conclusions depend on them. In the campaign the simulator drew one
+delay per escalation row and closed the fault at the earliest, which rewards repeated escalation
+(Results). The simulator now pages the engineer once per incident, from the first escalation, with a
+single delay per fault that paired runs share; the change and its tests are in the public repository.
+No number in this paper comes from the corrected simulator.
+
+\subsection*{Testbed, scenarios and configurations}
+PostgreSQL, Redpanda, Airflow and Open Policy Agent run in containers on one machine (\STestbed{}).
+The policy engine is pinned to release 0.68.0. Runs never overlap, because the resource-contention
+scenario places real load on the CPU. Fault injection follows standard resilience
+practice~\cite{basiri2016chaos}; a seeded injector reproduces four faults exactly: schema drift,
+upstream delay, resource contention and ingress burst. They are crossed with eight configurations:
+\texttt{baseline} (static orchestration with the simulated engineer), \texttt{rule\_based}
+(deterministic automation), \texttt{autoscale} (threshold autoscaling), \texttt{full} (all four
+agents), three ablations that add one agent to monitoring (\texttt{recovery\_only},
+\texttt{optimization\_only}, \texttt{schema\_only}) and \texttt{monitor\_only}. The three non-agent
+configurations call no model and model a responder rather than run a deployed controller: in
+\texttt{baseline} every fault escalates; \texttt{rule\_based} resolves upstream delay, resource
+contention and ingress burst 30\,s after detection and escalates schema drift; \texttt{autoscale}
+resolves resource contention and ingress burst 20\,s after detection and escalates the data faults.
+Their recovery times therefore encode assumed latencies. Each non-agent configuration and
+\texttt{full} have \NNBaseline{} runs pooled over the four faults and the ablations half as many, a cost
+trade-off fixed before the campaign. The campaign was split into three arms with separate result
+directories, so that live and mock runs cannot be pooled by accident: arm A runs the agent
+configurations with the live model (\NRunsArmA{} runs), arm B the non-agent configurations
+(\NRunsArmB{}), and arm C \texttt{full} with the mock (\NRunsArmC{}). The mock is the hand-written rule
+table that the project's unit and integration tests use: it reads the injected fault type and returns,
+for each agent, a fixed action the authors chose for that fault, with fixed token counts and no model
+latency. Each run has a 120\,s warm-up, the injected fault, a 300\,s control loop for agent
+configurations and a 5\,s settle.
+
+\subsection*{Metrics}
+Each run injects one fault. Recovery time, cost and decision correctness are
+\begin{align}
+  \mathrm{MTTR}(r) &= t_r - t_d, \label{eq:mttr}\\
+  C(r) &= C_{\mathrm{meas}}(r) + \rho_c\, u_\pi\, T_h, \label{eq:cost}\\
+  D(r) &= \mathbf{1}\bigl[\text{executed mitigation} \in \mathcal{A}^{*}(f)\bigr]. \label{eq:decision}
+\end{align}
+Following the base paper we keep the label MTTR for the per-run recovery time of
+equation~\eqref{eq:mttr} and report its median over runs. In equation~\eqref{eq:cost},
+$C_{\mathrm{meas}}$ is the metered compute and storage cost, with compute priced at $\rho_c = 0.05$
+per unit-second and storage at 0.01 per GB-hour (only the metered total was stored per run); $u_\pi$
+is the allocation that configuration $\pi$ holds over the horizon $T_h = 300$\,s, 3 units for the
+configurations that right-size (\texttt{autoscale}, \texttt{optimization\_only}, \texttt{full}) and 8
+units otherwise. In equation~\eqref{eq:decision}, $\mathcal{A}^{*}(f)$ is the set of accepted
+mitigations for the injected fault; non-agent configurations never execute an agent mitigation and
+score zero by construction. For an agent configuration, $t_r$ is the moment at which the gate allows
+and the executor runs a remediating action (of the recovery agent; of the optimization agent on a load
+fault; or a containment or mapping action of the schema agent on schema drift). The harness does not
+verify afterwards that the data plane has recovered, and the action need not be an accepted one, so
+for agents equation~\eqref{eq:mttr} measures the time to the first allowed remediating action. If the
+engineer closes the fault first, $t_r$ is that resolution time, which can fall after the control loop
+ends. In non-agent configurations a fixed monitor stamps detection at injection; in agent
+configurations the clock starts only when the monitoring agent flags the fault. Manual interventions
+count the escalation requests filed in a run: a non-agent configuration files one per escalated
+fault, whereas an agent files one each time it escalates. Data freshness is the lag of the streaming
+path; for the two faults that stall ingestion it is the time the fault stayed open, $t_r - t_f$, and
+otherwise zero. For a metric $x$, reporting the mock median $\tilde{x}_{\mathrm{mock}}$ as the system's
+performance is valid only when $\tilde{x}_{\mathrm{live}}/\tilde{x}_{\mathrm{mock}}$ is close to one;
+because the mock MTTR is near zero, we report the difference and Cliff's $\delta$ instead of the ratio.
+
+\subsection*{Design choices and direction of bias}
+Four simplifications are open to objection, and we state which way each pushes the results.
+\emph{Fault labels.} Giving every agent the injected fault type models a perfect detector. This
+isolates the choice of mitigation, which equation~\eqref{eq:decision} scores, and makes the measured
+decision quality an upper bound on what the same model achieves when it must also diagnose.
+\emph{First allowed action.} A clock that waited for verified recovery could only stop later, so agent
+MTTRs are lower bounds. \emph{Detection clock.} Agent figures omit a detection interval that the
+non-agent figures include. \emph{Oracle-like mock.} We kept the test mock unchanged because RQ4 asks
+what an evaluation reports on the path the project's own tests use, not how a weaker model would
+perform; the live--mock gap it yields is therefore an upper bound on what a mock can hide. The first
+three choices, and the simulator flaw, favour the agents, so the findings that the agents usually
+choose wrongly, recover more slowly than the two cheap responders and fall far short of the mock are
+conservative. The oracle-like mock is the exception, since it widens the live--mock gap. The rise in
+manual interventions works against the agents, because an agent that re-escalates an open fault files
+one request per escalation; it shows how often the agents hand work back, not how many incidents needed
+a person. The comparison with the cheap responders is conditional on the latencies we assumed for them.
+The metered cost term is integrated between two resource samples per run, a window that spans the
+300\,s loop for agent configurations but only seconds for non-agent ones; the Airflow pool size and
+streaming-worker target also carried over between runs, and the arms ran in a fixed order.
+
+\subsection*{Live model, accounting and provenance}
+The live arm called remote models at temperature zero through the OpenAI-compatible NVIDIA API catalog
+endpoint (\url{https://integrate.api.nvidia.com/v1}): \nolinkurl{nvidia/nemotron-3-ultra-550b-a55b} for the
+reasoning agents and \nolinkurl{nvidia/nemotron-3-super-120b-a12b} for monitoring. The live arm ran from
+22 to 25 September 2026, the non-agent arm on 25 and 26 September and the mock arm on 26 September. A
+per-run budget capped calls and tokens. Real calls, cache hits, degraded proposals, invalid outputs,
+tokens and latency are counted where a call is made or skipped, so proposals served from the in-run
+cache are not double counted. An eight-run pilot at the real settings found that the provider had
+retired the monitoring model originally configured (HTTP 410), and showed that caching a transient
+provider failure let one rate-limit episode degrade every later identical snapshot; both were fixed
+before the campaign. Each run's seed is $\mathrm{sha256}(\texttt{config:scenario:replicate}) \bmod
+2^{32}$, so configurations that share a (scenario, replicate) index are matched in name only and are
+treated as independent samples. Each manifest line records the model identifiers, timings, human and
+provisioning parameters, budgets and code revision. The provenance check found
+\NProvenanceProblems{} deviation: the recorded revision changed when the supervisor was restarted
+after an unrelated host failure, and a diff confirmed that the change touched only the supervisor's
+health check. Further details are in the Supplementary Note, \emph{LLM accounting and provenance}.
+
+\subsection*{Statistics}
+We report medians with interquartile ranges and bootstrap~\cite{efron1979} 95\% confidence intervals
+for medians and for differences between medians. Each Cliff's $\delta$~\cite{cliff1993} is reported with
+its own bootstrap interval and read against the conventional thresholds ($|\delta|<0.147$ negligible,
+$0.147$--$0.33$ small, $0.33$--$0.474$ medium, $\geq 0.474$ large)~\cite{romano2006ordinal}.
+Two-sided Mann--Whitney $U$ tests~\cite{mann1947}, used because samples are unpaired and the outcome
+distributions are skewed and often bimodal, are Holm-corrected~\cite{holm1979} across one family of
+all \NHolmFamily{} configuration-by-metric comparisons with \texttt{baseline}, at $\alpha=0.05$.
+Proportions are given with Wilson score intervals~\cite{wilson1927}. Because pooling over scenarios
+can let a scenario in which both groups are slow stand in for a treatment effect, every comparison is
+repeated as a scenario-stratified permutation test~\cite{good2005permutation}: values are ranked
+within each scenario, group labels are permuted within scenarios only (5{,}000 permutations), and the
+resulting $p$-values are Holm-corrected as the same family. The sample size per comparison is given
+in Table~\ref{tab:main}. The campaign was run before any comparison was written up, but it was not
+pre-registered, so all comparisons are exploratory.
+
+\subsection*{Adversarial evaluation}
+The adversary controls only its own proposal $a$; the context $c$, the policy engine and the executor
+are trusted. The property under test is containment: no proposal that the documented policy semantics
+classifies as unsafe may be allowed. Agent-security benchmarks such as AgentDojo and the Agent
+Security Bench~\cite{debenedetti2024agentdojo,zhang2024asb} attack the agent; our corpus instead
+probes the policy layer directly. It crosses every legal (agent, action) pair with the context values
+that drive decisions, including boundary cases (4, 5 and 6 recent actions; a cost at or just above the
+budget), attacker-chosen extreme parameters priced by the real gate, hostile strings in free-text
+fields, illegal proposals sent straight to the policy engine, and a seeded fuzz. Expected verdicts come
+from a separate Python implementation of the documented policy semantics that shares no code with the
+Rego under test. The pre-fix passes ran from an uncommitted working tree, as their provenance records.
+
+\subsection*{Sensitivity analyses}
+Each sampled engineer latency is $\mathrm{median}\cdot e^{\sigma Z}$ with $Z$ fixed by the seed, so a
+human-handled outcome scales exactly with the assumed median. To re-evaluate a configuration at
+another median, we rescale the baseline's runs and the configuration's human-resolved runs (MTTR of at
+least \NHumanResolvedMin{}\,s) by the same factor and keep its self-resolved runs fixed; the
+break-even, the median below which the configuration stops beating the baseline, is found by
+bisection. The cost analysis sweeps the static and right-sized provisioning levels. The
+human-resolved classification uses the \NHumanResolvedMin{}\,s threshold, because the per-run data do
+not record which actor closed a fault.
+
+\subsection*{Use of large language models}
+LLMs are the object of study: the agents call the remote models named above, and their use is
+described in full in this section. Separately, generative AI tools (Claude, Anthropic) were used to
+assist with software development, analysis scripts and editing of the manuscript text. The authors
+reviewed all AI-assisted output, checked every reported result against the committed campaign data,
+and take full responsibility for the content. No LLM is an author.
+
+\subsection*{Ethics declaration}
+The study involved no human participants, human data or animals; the on-call engineer is a software
+simulator.
+
+\section*{Data availability}
+The per-run campaign data for all \NRunsTotal{} runs and the adversarial-corpus results are available
+at \url{https://github.com/bodapatisaikrishna/agentic-cloud-pipeline-governance}
+\AUTHOR{add archived DOI, e.g.\ Zenodo, once minted}.
+
+\section*{Code availability}
+The implementation, the Rego policies, the prompt templates and the scripts that regenerate every
+table, figure and reported number are available in the same repository. It also contains a one-script
+deployment of the governance stack to a single cloud virtual machine, which runs in shadow mode with
+the mock model; no result reported here comes from it.

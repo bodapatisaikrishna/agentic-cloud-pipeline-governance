@@ -1,0 +1,70 @@
+\section*{Discussion}
+
+We re-implemented a policy-gated multi-agent design for governing cloud data pipelines and evaluated
+it with a live model, a deterministic mock, responders that use no LLM, an adversarial corpus graded
+by an independent oracle, and sensitivity analyses. The evidence supports the design only in part.
+Its lower recovery time and cost against static orchestration cannot be attributed to the agents, the
+live system files more requests for manual intervention, cheaper responders recover faster, and,
+although told which fault occurred, it chooses an accepted mitigation in fewer than half of its runs.
+The policy gate contains the adversarial corpus, but only after two fixes and only on one release of
+the policy engine.
+
+The most consequential result concerns how such systems are evaluated. Run along one code path, the
+mock and the live model led to different conclusions, with median recovery times of
+\NLiveVsMockMttrSMock{}\,s and \NLiveVsMockMttrSLive{}\,s and a perfect decision score under the mock
+that the live model did not approach. This fits a wider pattern in which stand-ins for live execution,
+whether simulated users~\cite{zhu2026realusersim,seshadri2026lostinsimulation}, replayed
+trajectories~\cite{gonuguntla2026replaygap} or idealized environments~\cite{liu2026simtoreal}, flatter
+the agent under test. Because our mock is oracle-like, the gap we report is an upper bound on what a
+mock can hide; because our other simplifications favour the live agents, the live system's shortfalls
+are, if anything, understated. We draw nothing from this about LLM agents in operations generally.
+For this class of system, a governance claim should state how it was evaluated, and mock and live
+results should be treated as separate findings until both have been measured.
+
+The results suggest five practices for evaluating governed agents. (i) State whether the model in the
+loop was real or mocked, and report both when both exist, since here they disagreed on all five
+metrics. (ii) Score the decision, not only its speed: the clock stopped as early for wrong mitigations
+as for correct ones, and only the correct-mitigation metric showed that the live system usually chose
+wrongly. (iii) Include cheap baselines that use no LLM; two idealized ones beat the agents, which a
+comparison with static orchestration alone would have hidden. (iv) Grade safety claims with an oracle
+that shares no code with the mechanism under test, and pin and re-test the policy engine; ours found
+two contract gaps the system's tests had missed and a release that fails open. (v) Validate the
+measuring instrument. A simulated engineer whose output depended on how often it was asked produced
+most of the recovery gain, and a short pilot at the real settings found that the provider had retired
+one of our models before the campaign began. Several further defects were likewise invisible to the
+system's own tests, because those tests exercised the mock path rather than the one production takes
+(Supplementary Note, \emph{Production-hardening lessons}). For deployment, the decision-correct rate
+matters more than the headline recovery time; together with the rise in manual-intervention requests
+it gives no support for running this class of system unattended against real infrastructure. A
+graduated trust ladder with shadow, approval and autonomous modes, a kill switch and an action cap
+seems the more defensible default. Our implementation includes one, but its effectiveness was not
+measured.
+
+Why manual-intervention requests rise is only partly explained. The median human-resolved
+\texttt{full} run escalated \NHumanEscalationsFull{} times, so re-escalation of an open fault on
+successive ticks contributes at least part of the increase; repeated denials ending in a hand-off may
+contribute the rest. Separating the two would need a per-tick trace of proposal outcomes, which the
+current telemetry does not record.
+
+The study has limitations beyond those already noted (\SThreats{} lists each threat, the direction in
+which it biases the results and the finding it can affect). The live arm used one reasoning model and
+one monitoring model from one provider at temperature zero, and a median run rests on a handful of
+real calls, so the results describe how this pairing chooses mitigations for four labelled faults, not
+how a live agent behaves over a long incident. The testbed is a single machine running a downscaled
+synthetic workload. Cost comparisons rest mainly on the assumed provisioning term, because the metered
+term was integrated over different windows for agent and non-agent configurations and some resource
+settings carried over between runs. A cross-model harness and the trust ladder are implemented but not
+evaluated (Supplementary Note, \emph{Components implemented but not evaluated}), so nothing here is
+evidence for or against the base paper's claim that the design is independent of the
+model~\cite{kirubakaran2025governing}. The policy oracle and the policy were written by the same team,
+so their independence lies in the code rather than in the people. The campaign was run before any
+comparison was written up but was not pre-registered, and all comparisons are exploratory.
+
+The most informative next test would repeat the live-versus-mock comparison with another provider and
+two mocks that are not oracles, one with the live model's per-call latency and one that is not told
+the fault type. A gap of similar size would strengthen the central claim; a much smaller one would
+point to a property of this model pairing rather than of mock evaluation. Beyond that, the evidence
+this campaign lacks is a live cross-model sweep, a timed test of the trust ladder's mode transitions
+and kill switch under load, a pre-registered re-run with the corrected simulator, per-run state resets
+with a fixed cost window, and deployed controllers and production traces in place of the modelled
+baselines.

@@ -1,0 +1,16 @@
+\begin{abstract}
+\noindent Large language model (LLM) agents are beginning to act on cloud infrastructure, often behind a
+policy engine that must approve each proposed action. A recent design of this kind for
+governing cloud data pipelines reported large gains without saying whether a real model produced
+them. We re-implemented the design and ran it through one code path twice, with a live model and with
+the deterministic mock its own tests use. The two evaluations disagree in kind rather than degree. The
+mock recovers from injected faults in a median of \NLiveVsMockMttrSMock{}\,s and always chooses an
+accepted mitigation; the live system needs \NLiveVsMockMttrSLive{}\,s and chooses one in
+\NDecisionCorrectCountFull{} of \NNFull{} runs, although told which fault occurred. Over
+\NRunsTotal{} runs, the live system also files more manual-intervention requests than static
+orchestration, and two idealized responders without an LLM recover faster. Its apparent savings come
+from a flaw in the simulated on-call engineer and an assumed provisioning gap, not from the agents. An
+adversarial test graded by an independent oracle found two gaps in the action contract and a
+policy-engine release that fails open. For this class of system, mock and live results should be
+reported as separate findings.
+\end{abstract}

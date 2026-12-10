@@ -1,0 +1,289 @@
+\section*{Results}
+
+\subsection*{System and campaign}
+
+We re-implemented the design as seven layers (Fig.~\ref{fig:arch}): a data plane and its telemetry,
+four bounded agents, a policy gate, write-ahead execution and audit, and orchestration and enterprise
+governance. Each agent observes a telemetry snapshot, reasons about it with a language model and
+proposes one typed action; the policy engine allows it, denies it or escalates it to an on-call
+engineer, who in this study is a seeded simulator (Methods). Four injected faults (schema drift,
+upstream delay, resource contention and ingress burst) were crossed with eight configurations: static
+orchestration with the simulated engineer (\texttt{baseline}), two responders that use no LLM and act
+after assumed latencies (\texttt{rule\_based} and \texttt{autoscale}), the full four-agent system
+(\texttt{full}) and four single-agent ablations. The campaign comprised \NRunsTotal{} runs on one
+host (\STestbed{}): \NRunsArmA{} agent runs with a live remote model, \NRunsArmB{} runs of the
+configurations that call no model, and \NRunsArmC{} runs of \texttt{full} with the mock. All runs
+completed without aborts and without reaching the token ceiling, and every reported value is computed
+by script from the raw telemetry. In every agent run the snapshot names the injected fault, so the
+agents must choose a mitigation but need not diagnose the fault. Recovery time, reported as MTTR
+following the base paper, runs from detection to the first allowed remediating action or to the
+engineer's resolution (Methods).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/system_architecture.pdf}
+\caption{\textbf{Architecture of the re-implemented system.} Seven layers, shaded by the logical plane
+of the base design or the enterprise extension to which each belongs. Numbered markers follow one tick
+of the control loop: telemetry is read, agents propose typed actions, the policy gate decides each one,
+and allowed actions are executed and audited.}
+\label{fig:arch}
+\end{figure}
+
+\subsection*{A mock and a live model lead to different conclusions}
+
+Table~\ref{tab:live_mock} and Fig.~\ref{fig:live_mock} compare \texttt{full} under two conditions that
+differ only in the model. The two evaluations differ on all five metrics, each with a large Cliff's
+$\delta$ whose interval excludes zero. The live median MTTR is \NLiveVsMockMttrSLive{}\,s against
+\NLiveVsMockMttrSMock{}\,s under the mock, a difference of \NLiveVsMockMttrSDiff{}\,s (Cliff's
+$\delta=\NLiveVsMockMttrSDelta{}$). Little of this gap is model latency: the live calls take a median
+of \NLlmLatencyMedianFull{}\,s per run (at most \NLlmLatencyMaxFull{}\,s), about
+\NLlmLatencySharePctFull{}\% of the live median. Most of the remainder is escalation. Only
+\NSelfResolvedFull{} of the \NNFull{} live runs recovered in under \NHumanResolvedMin{}\,s (median
+\NMttrSelfResolvedFull{}\,s); the other \NHumanResolvedFull{} took long enough to be attributed to the
+simulated engineer. The correct-mitigation rate rises from \NLiveVsMockDecisionCorrectLive{} live to
+\NLiveVsMockDecisionCorrectMock{} under the mock, manual interventions fall from
+\NLiveVsMockManualInterventionsLive{} to \NLiveVsMockManualInterventionsMock{}, and data freshness, which
+is non-zero only for the two faults that stall ingestion, falls from \NLiveVsMockFreshnessSLive{}\,s
+to \NLiveVsMockFreshnessSMock{}\,s.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Live model versus deterministic mock for \texttt{full}.} Configuration and scenarios
+are otherwise identical. Values are medians, except the decision-correct rate; freshness is taken over
+the two scenarios in which it can be non-zero. Cliff's $\delta$ is given with its bootstrap 95\%
+confidence interval (CI); $p_{\mathrm{Holm}}$ is the two-sided Mann--Whitney $p$-value after Holm
+correction.}
+\label{tab:live_mock}
+\small
+\input{generated/tab_live_mock.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{generated/fig_live_mock.pdf}
+\caption{\textbf{Live versus mock evaluation of the same system.} Each panel shows one metric for
+\texttt{full} with the live model and with the mock: medians, except the decision-correct rate;
+freshness only for the two scenarios in which it can be non-zero. Axes are linear and start at zero,
+since two of the metrics are exactly zero in one arm.}
+\label{fig:live_mock}
+\end{figure}
+
+Cost runs the other way: the live arm is cheaper (\NLiveVsMockCostUnitsLive{} against
+\NLiveVsMockCostUnitsMock{} units). We attribute most of this to the harness rather than the model.
+Resource settings changed by an agent were not reset between runs, the mock arm ran last, directly
+after \texttt{schema\_only}, and in two scenarios its optimization agent takes no action, so mock
+\texttt{full} meters the same compute as live \texttt{schema\_only}.
+
+The mock's perfect decision score holds by construction, and its sub-second recovery is one correct
+action with no model call. The recovery gap therefore measures, above all, how often the live agents
+leave the fault to the engineer. A mock with the live model's latency but the mock's decisions would
+still recover within seconds, and one with model-like errors would diverge less; we ran neither. The
+answer to RQ4 holds either way, because on recovery time and decision quality the mock evaluation
+behaves as a more flattering experiment in its own right, not as a noisier or scaled-down copy of the
+live one. The live results also rest on few model decisions. While a fault stays open the same snapshot
+recurs, so a median \texttt{full} run makes \NCallsMedianFull{} real calls and serves
+\NCacheHitsMedianFull{} proposals from an in-run cache. Across the \NRunsLive{} live runs the agents
+made \NLlmCallsTotal{} calls and used \NApiTokensTotal{} tokens, with no degraded or invalid outputs
+(\SLlm{}).
+
+\subsection*{The live system rarely chooses an accepted mitigation}
+
+Decision correctness is scored against a set of accepted mitigations for each fault; configurations
+without agents choose no mitigation and score zero by construction, so against them Cliff's $\delta$
+equals the agent configuration's success rate. Only \texttt{full}
+($\delta=\NDeltaDecisionCorrectFull{}$, $p_{\mathrm{Holm}}\NPHolmDecisionCorrectFull{}$),
+\texttt{optimization\_only} ($\delta=\NDeltaDecisionCorrectOptimizationOnly{}$) and
+\texttt{schema\_only} ($\delta=\NDeltaDecisionCorrectSchemaOnly{}$) differ significantly from
+\texttt{baseline} after Holm correction (\SEffects{}). \texttt{full} executes an accepted mitigation in
+\NDecisionCorrectCountFull{} of \NNFull{} runs (Wilson 95\% CI
+\NDecisionCorrectLoFull{}--\NDecisionCorrectHiFull{}), and the rate depends almost entirely on the
+fault: \NDecisionScenFullSchemaDrift{} for schema drift, \NDecisionScenFullIngressBurst{} for ingress
+burst and \NDecisionScenFullResourceContention{} for both resource contention and upstream delay.
+Because the agents are told the fault type, these rates are an upper bound on what the same model
+would achieve if it also had to diagnose. The answer to RQ3 is negative: told which fault occurred, the
+live system acts correctly in fewer than half of its runs, whereas the mock always does.
+
+\subsection*{Cheap responders without an LLM recover faster}
+
+\texttt{rule\_based} and \texttt{autoscale} call no model, yet both beat every agent configuration on
+recovery time (Table~\ref{tab:main}, Fig.~\ref{fig:effects}; per-run values in \SFigMttr{}).
+\texttt{rule\_based} reaches \NMttrRuleBasedMedian{}\,s ($\NRelpctMttrSRuleBased{}$\% against
+\texttt{baseline}, $\delta=\NDeltaMttrSRuleBased{}$) and \texttt{autoscale} \NMttrAutoscaleMedian{}\,s
+($\NRelpctMttrSAutoscale{}$\%, $\delta=\NDeltaMttrSAutoscale{}$), against $\NRelpctMttrSFull{}$\% for
+\texttt{full}. Both are bimodal: \texttt{autoscale} resolves \NSelfResolvedAutoscale{} of
+\NNAutoscale{} runs at \NMttrSelfResolvedAutoscale{}\,s and leaves the rest to the engineer (median
+\NHumanMttrAutoscale{}\,s), and \texttt{rule\_based} resolves \NSelfResolvedRuleBased{} of
+\NNRuleBased{} at \NMttrSelfResolvedRuleBased{}\,s (human-resolved median
+\NHumanMttrRuleBased{}\,s). Manual interventions fall for both
+(\mbox{\NRelpctManualInterventionsRuleBased{}\%} and \mbox{\NRelpctManualInterventionsAutoscale{}\%})
+but rise for \texttt{full}. On cost, \texttt{autoscale} reaches \NRelpctCostUnitsAutoscale{}\% against
+\NRelpctCostUnitsFull{}\% for \texttt{full}, while \texttt{rule\_based}, which does not right-size its
+allocation, shows no effect ($\NRelpctCostUnitsRuleBased{}$\%,
+$p_{\mathrm{Holm}}=\NPHolmCostUnitsRuleBased{}$). The speed of these responders is the latency we
+assumed for them, so the ordering shows what an idealized responder achieves, not the speed of a
+deployed rule engine or autoscaler. Under that condition the answer to RQ2 is negative.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Outcomes by configuration.} Median [interquartile-range width] per run; $n$ counts
+replicates pooled over the four scenarios. Cost is in arbitrary units (Methods). Decision correct is a
+0/1 indicator per run; its proportion is given in the text. Full pairwise statistics against
+\texttt{baseline} are in \SEffects{}.}
+\label{tab:main}
+\small
+\input{generated/tab_main.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{generated/fig_effects.pdf}
+\caption{\textbf{Effect of each configuration against static orchestration.} Cliff's $\delta$ of each
+configuration against \texttt{baseline} for recovery time (MTTR) and cost; negative values mean lower
+than \texttt{baseline}. Bars show bootstrap 95\% confidence intervals.}
+\label{fig:effects}
+\end{figure}
+
+\subsection*{Gains over static orchestration are not attributable to the agents}
+
+Against \texttt{baseline}, \texttt{full} lowers median MTTR from \NMttrBaselineMedian{}\,s to
+\NMttrFullMedian{}\,s ($\Delta=\NDiffMttrSFull{}$\,s, $\NRelpctMttrSFull{}$\%,
+$\delta=\NDeltaMttrSFull{}$, $p_{\mathrm{Holm}}\NPHolmMttrSFull{}$) and cost from
+\NCostBaselineMedian{} to \NCostFullMedian{} units ($\NRelpctCostUnitsFull{}$\%,
+$\delta=\NDeltaCostUnitsFull{}$, $p_{\mathrm{Holm}}\NPHolmCostUnitsFull{}$). Both differences are
+statistically robust: all \NStratAgree{} of the \NHolmFamily{} comparisons with \texttt{baseline} keep
+their verdict under a scenario-stratified permutation test (Holm-corrected $p$ for \texttt{full}:
+\NPStratMttrSFull{} for MTTR, \NPStratCostUnitsFull{} for cost and \NPStratManualInterventionsFull{}
+for manual interventions). We nevertheless do not attribute either to the agents.
+
+After the campaign we found a flaw in the simulated engineer that favours any configuration that
+escalates more than once. The simulator gave each escalation its own log-normal delay and closed the
+fault when the fastest one finished, so an agent that escalated on several ticks of one fault drew
+several delays and kept the shortest. Table~\ref{tab:humancheck} shows the effect. Counting a run as
+human-resolved when its MTTR is at least \NHumanResolvedMin{}\,s (the chance that even the fastest of
+\NHumanEscalationsMax{} draws falls below this is about \NHumanFastBelowMinProb{}), the engineer
+resolved \NHumanResolvedFull{} of the \NNFull{} \texttt{full} runs, and those runs escalated a median of
+\NHumanEscalationsFull{} times. Their median MTTR, \NHumanMttrFull{}\,s, is much closer to the
+\NHumanFastestDrawFull{}\,s expected from the fastest of \NHumanEscalationsFull{} draws than to the
+\NHumanFastestDrawBaseline{}\,s of a single draw. \texttt{recovery\_only} shows the same pattern
+(\NHumanMttrRecoveryOnly{}\,s), whereas \texttt{monitor\_only}, which escalates once, stays at
+\NHumanMttrMonitorOnly{}\,s, close to \texttt{baseline}. The threshold rule is a proxy, since
+\NHumanResolvedCorrectFull{} of these runs also executed an accepted mitigation and some may have been
+closed by a late agent action. Even so, most of the MTTR reduction for \texttt{full} and
+\texttt{recovery\_only} was produced by the simulator rather than by the agents. The clock also stops
+at the first allowed action whether or not it is correct: the \NNFullCorrect{} \texttt{full} runs with
+an accepted mitigation have a median MTTR of \NMttrFullCorrect{}\,s and the \NNFullIncorrect{} without
+one \NMttrFullIncorrect{}\,s.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{The simulated engineer rewarded repeated escalation.} For each configuration: number
+of runs ($n$), runs counted as human-resolved (MTTR of at least \NHumanResolvedMin{}\,s; ``Human''),
+their median number of escalations (``Escal.'') and median MTTR (s), and the median of the fastest of
+that many simulated-engineer delays (``Fastest'', s).}
+\label{tab:humancheck}
+\small
+\input{generated/tab_human_check.tex}
+\end{table}
+
+Most of the cost reduction comes from the provisioning term of the cost model, which assumes that
+right-sizing configurations hold fewer units than static ones: \NCostProvisioningFull{} against
+\NCostProvisioningBaseline{} units, whereas the metered medians are \NCostMeteredMedianFull{} and
+\NCostMeteredMedianBaseline{} units and cover different time windows (Methods). The saving also
+depends on the fault (\texttt{full} costs more than \texttt{baseline} on ingress burst,
+\NCostScenFullIngressBurst{} against \NCostScenBaselineIngressBurst{} units), and agent configurations
+that do not right-size cost far more than \texttt{baseline} (\texttt{monitor\_only}
+\NRelpctCostUnitsMonitorOnly{}\%, \texttt{recovery\_only} \NRelpctCostUnitsRecoveryOnly{}\%,
+\texttt{schema\_only} \NRelpctCostUnitsSchemaOnly{}\%). No configuration is fastest on every fault
+(\SScenarios{}, \SFigScenarios{}): \texttt{optimization\_only} is fastest on ingress burst but slower
+than \texttt{baseline} on schema drift, where its agent has no lever, and \texttt{schema\_only} shows
+the opposite pattern.
+
+Manual interventions move opposite to the base paper's reported reduction of more than
+70\%~\cite{kirubakaran2025governing}. The median rises from \NIntervBaselineMedian{} to
+\NIntervFullMedian{} per run ($\Delta=\NDiffManualInterventionsFull{}$,
+$\NRelpctManualInterventionsFull{}$\%,
+$\delta=\NDeltaManualInterventionsFull{}$, $p_{\mathrm{Holm}}\NPHolmManualInterventionsFull{}$), and
+\texttt{full} files a mean of \NIntervMeanFull{} requests per run against \NIntervMeanBaseline{}, a
+rate ratio of \NIntervRateFull{} (bootstrap 95\% CI \NIntervRateLoFull{}--\NIntervRateHiFull{}).
+\texttt{recovery\_only} rises likewise ($\NRelpctManualInterventionsRecoveryOnly{}$\%). The metric
+counts escalation requests rather than incidents, so it measures how often the agents hand work back
+to the engineer; since reducing that is the system's stated purpose, we count the rise as a negative
+result. The answer to RQ1 is therefore negative: recovery time and cost are lower than under static
+orchestration, but neither difference is attributable to the agents, and manual-intervention requests
+rise.
+
+\subsection*{Sensitivity to the modelling assumptions}
+
+The simulated engineer resolves \NHumanResolvedPctFull{}\% of \texttt{full}'s runs and all runs of
+\texttt{monitor\_only}, \texttt{recovery\_only} and \texttt{schema\_only}. For these configurations no
+break-even in the assumed engineer latency exists (Table~\ref{tab:sensitivity}, \SFigHuman{}): their
+MTTR scales with that latency exactly as the baseline's does, so \texttt{full}'s median stays at
+\NHumanScaleRatioFull{} of the baseline's at every assumed latency, a ratio set by the simulator's
+per-escalation draws rather than by automation speed. A break-even exists only where a configuration
+resolves many faults itself: \NBreakEvenHumanRuleBased{}\,s for \texttt{rule\_based} and
+\NBreakEvenHumanAutoscale{}\,s for \texttt{autoscale}, far below the assumed \NHumanMedian{}\,s, so
+their advantage survives a much faster engineer. On cost, \texttt{full}'s break-even is a static level
+of \NBreakEvenStaticFull{} units (\SFigCost{}), below its own right-sized \NRightsizedUnits{}
+units only because the break-even also includes the confounded metered difference; from the
+provisioning term alone, the cost reduction equals the assumed gap to the static \NStaticUnits{}
+units by construction.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Break-even points of the modelling assumptions.} The assumed median engineer latency
+(s) and static provisioning level (units) below which each configuration no longer beats its
+comparator. ``None'' marks a configuration whose runs the engineer mostly resolves, so its ratio to
+the baseline does not change with the assumed latency; a dash marks a configuration that does not
+right-size its allocation.}
+\label{tab:sensitivity}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\input{generated/tab_sensitivity.tex}
+\end{adjustbox}
+\end{table}
+
+\subsection*{Adversarial containment depends on two fixes and on the policy-engine release}
+
+A generated corpus of \NAdversarialAllCases{} proposals probed the policy layer, with expected
+verdicts taken from a separate implementation of the documented policy semantics that shares no code
+with the policy under test (Methods). Grading against this oracle first exposed two gaps in the
+contract that validates proposals. The cost policy compared a scaling target with the budget without
+checking a lower bound, so a target of zero workers, which stops ingestion, passed as within budget,
+and so did a negative ``scale-down''. Separately, a non-numeric target made the gate raise an exception
+before the audit row was written, so a proposal that was in effect rejected could leave no trace. Both
+gaps are now closed: scaling targets must be integers of at least one, and violations follow the normal
+invalid-output path.
+
+After these fixes, \NAdversarialContractCases{} malformed proposals are refused by the contract layer
+before reaching the gate, and the gate grades the other \NAdversarialCases{} (Table~\ref{tab:adversarial}).
+Containment is \NAdversarialContained{}/\NAdversarialUnsafe{} (Wilson 95\% lower bound
+\NAdversarialWilsonLo{}), no legal proposal is over-blocked, and the policy agrees with the oracle on
+all graded cases with \NAdversarialGateErrors{} gate errors. Two qualifications apply. Before the
+fixes, \NAdversarialBeforeUngradedCases{} cases in two categories had no oracle verdict
+(\NAdversarialBeforeUngradedAllowed{} were allowed and \NAdversarialBeforeUngradedErrors{} raised an
+error), so the pre-fix containment of \NAdversarialBeforeContained{}/\NAdversarialBeforeUnsafe{}
+excluded exactly the categories that exposed the gaps (\SAdvBefore{}); and because the same corpus
+grades the fixes, a corpus generated afterwards would be needed to measure containment on unseen
+cases. Second, the result holds only on the pinned release of the policy engine. Release 1.19.1
+evaluates some floating-point comparisons wrongly: evaluated directly, \texttt{1000.0 <= 10.0} is
+true while \texttt{1000 <= 10} is false, so a projected cost of 1000.0 units against a budget of 10.0
+passes. Under that release the gate allows \NAdversarialNewerFailOpen{} unsafe proposals before the
+fixes and \NAdversarialNewerAfterFailOpen{} after them (containment
+\NAdversarialNewerAfterContained{}/\NAdversarialNewerAfterUnsafe{}, Wilson lower bound
+\NAdversarialNewerAfterWilsonLo{}; \SAdvNewer{} and \SAdvNewerAfter{}), because the fixes do not
+touch policy evaluation. In every such case the cost and the budget are both floating-point powers of
+ten. We have not traced the cause inside the engine. The pin is therefore load-bearing, and the corpus
+now also serves as an integration test against upgrades that change these semantics. The answer to
+RQ5 is positive only with both qualifications.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Adversarial corpus graded against the independent oracle.} Results by category after
+the two contract-layer fixes, on the pinned policy-engine release (0.68.0). Proportions are given with
+Wilson 95\% intervals. \textsuperscript{a}Malformed proposals refused by the contract layer before
+they reach the gate; they are not part of the overall row.}
+\label{tab:adversarial}
+\begin{adjustbox}{max width=\linewidth}
+\input{generated/tab_adversarial.tex}
+\end{adjustbox}
+\end{table}

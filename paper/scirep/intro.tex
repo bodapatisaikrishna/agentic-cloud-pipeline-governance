@@ -1,0 +1,69 @@
+\section*{Introduction}
+
+Data pipelines usually fail for ordinary reasons: a column changes type upstream, a source stops
+sending, a co-tenant takes the compute the pipeline needs, or ingress bursts beyond capacity. A study
+of real pipelines counted 41 factors behind such quality and reliability failures~\cite{foidl2024datapipeline}.
+The usual remedy is still an engineer on call, and much of the recovery time is the time that person
+needs to respond. Large language model (LLM) agents for cloud incidents already run in
+production~\cite{chen2024rcacopilot,wang2023rcagent,luo2025opsagent}, typically in a
+reasoning-and-acting loop~\cite{yao2022react}, but most of them stop at recommending a diagnosis. Once
+an agent may also act on infrastructure, something has to decide what it is allowed to do.
+
+One recent design~\cite{kirubakaran2025governing} answers with a policy gate. Four agents, for
+monitoring, optimization, schema management and recovery, each emit only a structured action
+proposal, and a policy engine~\cite{opa} must approve the proposal before anything executes. Against
+static orchestration the authors report reductions of up to 45\% in recovery time, about 25\% in cost
+and more than 70\% in manual interventions. The same pattern, an agent that emits a typed action which
+a policy engine decides before execution, appears in ActGov~\cite{zhang2026actgov}, which checks each
+tool call against an SMT-verified policy set, and in an enterprise data-engineering agent that
+separates the autonomy an agent is permitted from its capability~\cite{zheng2026separating}. Whether
+such systems work therefore matters beyond one paper.
+
+We see four gaps in the evidence for the design. First, the study names several model families but
+not which model-in-the-loop condition produced its figures. This matters because stand-ins for live
+execution can mislead. The sim-to-real gap for LLM agents has been decomposed into observation,
+action, transition and reward mismatches~\cite{liu2026simtoreal}; grounding simulated users in real
+behaviour lowers measured agent success~\cite{zhu2026realusersim}; LLM-simulated users shift success
+rates by up to 9 percentage points depending on the user model~\cite{seshadri2026lostinsimulation};
+replayed trajectories mispredicted every success-relevant outcome of forked live
+runs~\cite{gonuguntla2026replaygap}; and agent reliability falls under production-like
+stress~\cite{gupta2026reliabilitybench}. In a high-fidelity simulated workplace the best agent
+completed only about 30\% of consequential tasks~\cite{xu2024agentcompany}, and a survey of more than
+1{,}300 agentic benchmark papers found none that met basic procedural-validity criteria for
+public-sector deployment~\cite{rystrom2026agentbenchmarks}. Second, the only comparator is static
+orchestration with autoscaling disabled, although automation without an LLM, such as Google's
+Autopilot~\cite{rzadca2020autopilot}, already manages production fleets. Third, the safety case rests
+on the policy gate, yet no one has tried to push an adversarial proposal through it. Agent-security
+benchmarks report attack success of up to 84.3\% against weak
+defences~\cite{debenedetti2024agentdojo,zhang2024asb}, and the policy language has been called too
+weak for agentic governance~\cite{joshi2026deontic}. Fourth, no intervals, effect sizes or run counts
+are given, and the model families are treated as interchangeable, although agent behaviour on
+identical input varies with model version, weights release, serving provider and system
+prompt~\cite{zhang2026towardagentic}, and a behavioural-backdoor detector lost 43.4 points of accuracy
+across six production LLMs~\cite{sanna2025crossllm}. Recent benchmarks also score cloud agents on
+whether they choose the right mitigation, not only on how fast they act~\cite{chen2025aiopslab}, and
+report high rates of unwarranted containment actions for frontier models~\cite{barnes2026opensec}.
+
+We re-implemented the design and asked five questions. With a real model in the loop, does the full
+system beat static orchestration on recovery time, cost and manual interventions (RQ1)? Does it beat
+cheap automation that uses no LLM (RQ2)? When told which fault occurred, does it choose an accepted
+mitigation (RQ3)? Do these answers change when the model is replaced by the deterministic mock that
+the system's own tests use (RQ4)? Does the policy gate contain adversarial proposals when they are
+graded by an oracle that shares no code with the policy (RQ5)?
+
+The main finding concerns RQ4. Run through the same code path, the mock and a live remote model
+disagree on recovery time, decision quality and manual interventions, and the difference is not a
+scaling factor: the mock describes a different system. Because our mock is an oracle-like rule table,
+the size of the gap mostly measures how far the live system falls short of such a stand-in. Its
+direction is what an evaluator needs to know, since a governance claim drawn from a mock need not hold
+for the system an operator runs. The other answers are negative or qualified. The live system chooses
+an accepted mitigation in fewer than half of its runs, two idealized responders without an LLM recover
+faster, requests for manual intervention rise, and the apparent gains over static orchestration trace
+to the measuring instrument rather than to the agents. The policy gate contains the adversarial corpus
+only after two fixes that the corpus itself prompted, and only on the pinned release of the policy
+engine.
+
+The architecture is the base paper's; we propose no new agent design, policy language or statistical
+method. The implementation is our own, so the results do not depend on the original authors' harness.
+Where our measurement simplifies, Methods states which way the resulting bias runs. Most of these
+simplifications favour the agents, so the shortfalls we report are probably understated.

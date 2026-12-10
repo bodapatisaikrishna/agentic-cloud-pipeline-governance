@@ -5,6 +5,16 @@ per phase, `v1.0.0` at Phase 9.
 
 ## [Unreleased]
 
+### Paper (Scientific Reports version, no new runs or analysis)
+- New `paper/scirep_main.tex` + `paper/scirep/` and `paper/scirep_si.tex` (`make -C paper scirep`):
+  Introduction/Results/Discussion/Methods, 197-word unstructured abstract, about 3,800 words of
+  main text, 8 display items (3 figures, 5 tables), Nature reference style, line numbers, LLM use
+  documented in Methods; related work folded into the Introduction, lessons L6/L8 into Results.
+- Supplementary Information renumbered for the journal: Tables S1--S8 (testbed, LLM usage, effects,
+  scenarios, adversarial before/1.19.1, threats), Figures S1--S4, and four Supplementary Notes.
+- `submission_package/ScientificReports/`: manuscript and SI PDFs, LaTeX source zip, separate figure
+  files and a cover-letter template. The IEEE version is unchanged.
+
 ### Paper (editorial restructure, no new runs or analysis)
 - Manuscript reframed around one thesis (the evaluation path decides the conclusion) and cut from
   21 to 15 pages; abstract, introduction and conclusion rewritten; contributions reduced to three

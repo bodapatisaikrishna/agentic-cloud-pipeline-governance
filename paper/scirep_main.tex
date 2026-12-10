@@ -1,0 +1,67 @@
+% Scientific Reports submission version of the manuscript (single column, Nature reference style).
+% The IEEE version (main.tex, sections/) is kept unchanged; both read the same generated numbers.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage{microtype}
+\usepackage[labelfont=bf,labelsep=period,font=small,justification=raggedright,singlelinecheck=false]{caption}
+\usepackage[numbers,sort&compress,square]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+% Generated statistics (generated/numbers.tex): the manuscript quotes no hand-typed result.
+\input{generated/numbers.tex}
+
+% Marks anything the authors must supply or decide before submission.
+\newcommand{\AUTHOR}[1]{\textbf{[\,#1\,]}}
+
+% Supplementary Information item numbers (they follow the order of scirep_si.tex).
+\newcommand{\STestbed}{Supplementary Table~S1}
+\newcommand{\SLlm}{Supplementary Table~S2}
+\newcommand{\SEffects}{Supplementary Table~S3}
+\newcommand{\SScenarios}{Supplementary Table~S4}
+\newcommand{\SAdvBefore}{Supplementary Table~S5}
+\newcommand{\SAdvNewer}{Supplementary Table~S6}
+\newcommand{\SAdvNewerAfter}{Supplementary Table~S7}
+\newcommand{\SThreats}{Supplementary Table~S8}
+\newcommand{\SFigMttr}{Supplementary Fig.~S1}
+\newcommand{\SFigScenarios}{Supplementary Fig.~S2}
+\newcommand{\SFigHuman}{Supplementary Fig.~S3}
+\newcommand{\SFigCost}{Supplementary Fig.~S4}
+
+\renewcommand{\figurename}{Figure}
+% Let long identifiers such as optimization\_only break at the underscore.
+\renewcommand{\_}{\textunderscore\allowbreak}
+\setlength{\parskip}{4pt}
+\onehalfspacing
+\raggedright
+\setlength{\parindent}{1.5em}
+
+\title{An Evaluation of a Policy-Gated Agentic Framework for Autonomous Governance of Cloud Data Pipelines}
+\author{B Sai Krishna$^{1,*}$, Vignes VM$^{1}$, I Mahalakshmi$^{1}$ and Sri Harini MP$^{1}$\\[6pt]
+\small $^{1}$\AUTHOR{Department, Institution, City, Country (one line per affiliation)}\\
+\small $^{*}$Corresponding author: \AUTHOR{email address}}
+\date{}
+
+\begin{document}
+\maketitle
+\linenumbers
+
+\input{scirep/abstract}
+\input{scirep/intro}
+\input{scirep/results}
+\input{scirep/discussion}
+\input{scirep/methods}
+
+\bibliographystyle{naturemag}
+\bibliography{refs}
+
+\input{scirep/backmatter}
+
+\end{document}

@@ -1,0 +1,294 @@
+% Supplementary Information for the Scientific Reports submission (scirep_main.tex).
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage[labelfont=bf,labelsep=period,font=small,justification=raggedright,singlelinecheck=false]{caption}
+\usepackage[numbers,sort&compress,square]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\input{generated/numbers.tex}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\tablename}{Supplementary Table}
+\renewcommand{\figurename}{Supplementary Figure}
+\setlength{\parskip}{4pt}
+
+\title{Supplementary Information for\\``An Evaluation of a Policy-Gated Agentic Framework for
+Autonomous Governance of Cloud Data Pipelines''}
+\author{B Sai Krishna, Vignes VM, I Mahalakshmi and Sri Harini MP}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This file contains Supplementary Tables S1--S8, Supplementary Figures S1--S4 and four
+Supplementary Notes. Equation numbers refer to the main text.
+
+\section*{Supplementary Tables}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Experimental testbed and fixed design parameters.}}
+\small
+\begin{tabular}{@{}lp{0.72\linewidth}@{}}
+\toprule
+Item & Setting \\
+\midrule
+Host & One Apple M2 machine (arm64), 8 cores, 8\,GB memory, macOS 15.7.2; runs are strictly sequential \\
+Software & Docker 29.6.1; PostgreSQL 16.6; Redpanda v24.2.18; Apache Airflow 2.10.5 (Python 3.11); Open Policy Agent 0.68.0 \\
+Batch data & Downscaled TPC-DS-derived~\cite{poess2002tpcds} synthetic fact table, 20{,}000 rows \\
+Live model & Reasoning agents: \texttt{nvidia/nemotron-3-ultra-550b-a55b}; monitoring: \texttt{nvidia/nemotron-3-super-120b-a12b}; NVIDIA API catalog, OpenAI-compatible endpoint, temperature 0; live arm run 22--25 Sept.\ 2026 \\
+LLM budget & \NBudgetCalls{} calls and \NBudgetTokens{} tokens per run \\
+Timing & 120\,s warm-up, 300\,s control loop, 5\,s settle; control tick 2\,s (default 15\,s) \\
+Engineer model & Log-normal delay, median \NHumanMedian{}\,s, $\sigma=\NHumanSigma{}$ \\
+Cost model & Static allocation 8 units, right-sized 3 units, horizon 300\,s; 0.05 per compute unit-second, 0.01 per GB-hour \\
+Responder latencies & \texttt{rule\_based} resolves covered faults 30\,s after detection; \texttt{autoscale} 20\,s after detection \\
+Policy limits & Rate limit of 5 actions per 10 minutes; default cost budget of 100 units per run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Median per-run LLM usage of each agent configuration.} Calls are real provider
+calls; cache hits are proposals served from the in-run cache; latency is the summed model latency per
+run.}
+\begin{adjustbox}{max width=\linewidth}
+\input{generated/tab_llm.tex}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Each configuration compared with \texttt{baseline}.} Median difference and Cliff's
+$\delta$, each with a bootstrap 95\% confidence interval, and the two-sided Mann--Whitney $p$-value
+after Holm correction across all \NHolmFamily{} comparisons ($^{*}p_{\mathrm{Holm}}<0.05$). Sample
+sizes are given in Table~2 of the main text.}
+\begin{adjustbox}{max width=\linewidth}
+\scriptsize
+\input{generated/tab_effects.tex}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Median MTTR (s) by configuration and scenario.}}
+\begin{adjustbox}{max width=\linewidth}
+\input{generated/tab_scenarios.tex}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Adversarial corpus before the contract-layer fixes, pinned release 0.68.0.} Before the
+fixes the operational-floor and malformed-parameter categories had no oracle verdict; their rows give
+what the gate did with them instead. Proportions with Wilson 95\% intervals.}
+\begin{adjustbox}{max width=\linewidth}
+\input{generated/tab_adversarial_before.tex}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Adversarial corpus before the fixes, policy-engine release 1.19.1.}}
+\begin{adjustbox}{max width=\linewidth}
+\input{generated/tab_adversarial_newer.tex}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Adversarial corpus after the fixes, policy-engine release 1.19.1.}}
+\begin{adjustbox}{max width=\linewidth}
+\input{generated/tab_adversarial_newer_after.tex}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Threats to validity.} The direction in which each threat biases the results and the
+finding it can affect.}
+\small
+\begin{tabular}{@{}p{0.36\linewidth}p{0.18\linewidth}p{0.40\linewidth}@{}}
+\toprule
+Threat & Direction & Finding affected \\
+\midrule
+Fault type given to agents & Favours agents & RQ3 rate is an upper bound for diagnosis \\
+Clock stops at first allowed action & Favours agents & Agent MTTR is a lower bound \\
+Agent clock starts at detection & Favours agents & All MTTR comparisons \\
+Per-escalation engineer draws & Favours agents & MTTR gain against \texttt{baseline} (RQ1) \\
+Oracle-like mock & Enlarges gap & Size, not direction, of the RQ4 gap \\
+Assumed responder latencies & Favours responders & RQ2 holds only for idealized responders \\
+Interventions counted per request & Against agents & RQ1 rise counts requests, not incidents \\
+Metered-cost window; state carried between runs & Mixed & Metered cost; live--mock cost difference \\
+Assumed engineer latency & Mixed & Comparisons with \texttt{baseline}; see Table~4 of the main text \\
+One model pairing, one provider & Unknown & Generality of RQ3 and RQ4 \\
+Pinned policy-engine release & Release-dependent & RQ5 containment \\
+One host, synthetic data, four faults & Unknown & External validity \\
+Half-size ablations; name-only seed matching & Wider CIs & Ablation comparisons; tests are unpaired \\
+Oracle and policy by the same team & Unknown & Independence is in code, not people \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Supplementary Figures}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{generated/fig_mttr.pdf}
+\caption{\textbf{Recovery time of every run.} MTTR grouped by configuration, on a log scale.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{generated/fig_scenarios.pdf}
+\caption{\textbf{Recovery time by configuration and scenario.} Plot of Supplementary Table~S4.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{generated/fig_human_sensitivity.pdf}
+\caption{\textbf{Sensitivity to the assumed engineer latency.} Probability that automation recovers
+faster than the simulated engineer, as a function of the assumed median engineer latency. Runs the
+engineer resolved are rescaled with the median, so configurations the engineer mostly resolves give
+nearly flat curves.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{generated/fig_cost.pdf}
+\caption{\textbf{Sensitivity to the provisioning assumption.} Cost reduction of \texttt{full}
+relative to \texttt{baseline} for static provisioning levels from 4 to 12 units, one curve per
+right-sized level; the dotted line marks the break-even point.}
+\end{figure}
+
+\section*{Supplementary Note: Production-hardening lessons}
+Besides the adversarial findings and the simulator flaw reported in the main text, the evaluation
+exposed five defects in the system itself. None was caught by a failing test; each came from an audit
+or an experiment.
+
+\subsection*{L1: The Shared Resource Nobody Declared Concurrency-Unsafe}
+Although the base design describes execution as deterministic and auditable~\cite{kirubakaran2025governing}, our code for creating a
+versioned partition read the current maximum version and then dropped, created and registered a
+table in separate statements with no lock held, so that two callers working on the same partition at
+once could arrive at the same next version. The symptom was an intermittent failure in continuous
+integration. Rather than rerun the job until it passed, we traced it and found that a replay issued by
+the recovery agent had triggered a DAG that an unrelated test was using at the same moment. The
+read-modify-write is now protected by a database advisory lock. Once an agent is
+allowed to start real work, any resource it shares with other actors needs concurrency control, and a
+single-actor test suite will not reveal the problem.
+
+\subsection*{L2: An Action Could Be Lost From the Audit Trail}
+In the first version the audit row was written \emph{after} execution. A crash in that window,
+whether an out-of-memory kill or a lost database connection, could therefore let an action take
+effect without any record of it, and because the control loop catches per-tick exceptions the loss
+would probably have gone unnoticed. Since the system's central promise is that every action is both
+gated and audited, a single unaudited action would be enough to break it. The intent row, which
+already contains the policy verdict, is now committed \emph{before} execution and completed with the
+outcome afterwards. The record of what an agent intends to do should be durable before
+the agent does it.
+
+\subsection*{L3: The Detector That Had No Callers}
+Only the fault injector wrote to the table that both the recovery-time statistics and decision
+scoring read from. The monitoring agent updated the detection time on a row that already existed but
+never inserted one. The result was a complete, deterministic anomaly detector, with unit tests, that
+nothing called. Without the injector, a real incident that the agent detected would have reached the
+audit table but never become an incident record, and production would have been unable to reproduce
+the experiment's own metrics. We noticed this while planning a later feature, by reading the code; no
+test failed. A component can pass all of its own tests and still be disconnected, so
+follow the data from production input all the way to the reported metric.
+
+\subsection*{L4: Two Taxonomies That Never Met}
+Decision correctness is scored against a set of accepted mitigations (equation~(5) of the main text), and
+that set is keyed by the name of the \emph{injected scenario}. Live incidents use different fault-type
+names.
+Applying the set to live incidents would have marked every real incident ``incorrect by
+construction.'' A mapping from live fault types onto the same accepted-mitigation set was added
+before the metric was exposed outside the experiment harness. A metric defined in the
+experiment's own vocabulary cannot move into production without an explicit mapping.
+
+\subsection*{L5: Hermeticity by Enumeration Does Not Scale}
+One class of unit-test failure kept recurring: a test that did not mock one module's database handle
+turned a millisecond test into a thirty-second connection-pool timeout. We patched it one test at a
+time, four times over, before dealing with the cause. All such calls
+now go through a single connection-pool accessor, which the test setup patches to fail at once. When
+we removed one essential mock to check the guard, six tests failed within seconds and each one named
+the cause. A bug that has been fixed four times in four places is a sign that the
+mechanism producing it needs to change.
+
+
+\section*{Supplementary Note: Components implemented but not evaluated}
+\emph{Cross-model harness.} Given one scenario and a configurable list of LLM backends, the harness
+runs the scenario on each backend and records decision correctness (equation~(5) of the main text),
+latency, and token use, which would test the base paper's model-independence
+claim~\cite{kirubakaran2025governing} directly. It is covered by unit tests, but no sweep over real
+provider models was run or recorded in this campaign.
+
+\emph{Trust core (layers 5 and 6).} In \texttt{shadow} mode proposals are only logged and the
+pipeline is not touched; in \texttt{approval} mode allowed actions are queued until a human decides on
+them; in \texttt{autonomous} mode they execute directly. Independently of the policy, the loop checks a
+durable kill switch on every tick and enforces an hourly blast-radius cap per target. The design is
+motivated by the treatment of shutdown incentives in~\cite{hadfieldmenell2016offswitch}. Every
+campaign configuration ran in \texttt{autonomous} mode throughout, so no mode transition or
+kill-switch-to-halt latency was measured.
+
+\emph{Enterprise governance (layer 7).} An operator API gives read access to proposals, the audit
+trail, and costs, and exports the full audit log through a keyset cursor. Role-based access control
+with viewer, approver, and admin roles, together with a tenant registry, binds each actor to a tenant
+and lets an operator suspend a tenant. This layer played no part in the measurements.
+
+\emph{Conflict arbitration.} An earlier design relied on lock ordering to resolve proposals that
+target the same resource, but lock ordering did not provide the property; the static agent-priority
+bid now resolves conflicts, and the per-target advisory lock only stops a second process from acting
+on the same target.
+
+
+\section*{Supplementary Note: LLM accounting and provenance}
+\emph{Accounting.} When a snapshot has already been seen in the same run, its proposal is served from
+an in-run cache, and summing per-action token columns would then count one real call more than once.
+We therefore count real calls, cache hits, degraded proposals, invalid outputs, tokens and latency at
+the point where a call is made or skipped. A proposal is degraded if the budget has run out, the provider is
+unavailable, or it replays an earlier degradation. The pilot showed that caching a transient provider
+failure let a single rate-limit episode degrade every later identical snapshot; transient failures are
+no longer cached, and the degraded count is tracked separately.
+
+Supplementary Table~S2 gives the median per-run usage of each agent configuration. Over the campaign
+the degraded and invalid rates are both zero: no run exhausted its budget or met a provider outage,
+and no output that failed the schema reached the final runs. That holds for this campaign, and we would
+not expect it to hold in general. Across the \NRunsLive{} live-arm runs the agents made \NLlmCallsTotal{} real
+calls and consumed \NApiTokensTotal{} API tokens; the largest run used \NApiTokensMaxRun{} tokens
+against a cap of \NBudgetTokens{}, and at most \NLlmCallsMaxRun{} calls against a cap of
+\NBudgetCalls{}. Per-run model latency is small relative to the 300\,s control loop. We do not convert
+tokens into money, because the provider's per-token prices were not recorded with the runs.
+
+\emph{Provenance.} Because the configuration name is part of each run's seed hash, two runs that share
+a (scenario, replicate) index but differ in configuration draw different fault and human-latency
+randomness. They are matched in name only, so samples are treated as independent and the rank-sum
+test~\cite{mann1947} is primary; the signed-rank test~\cite{wilcoxon1945} on the matched index is
+retained only for continuity with an earlier analysis and is not evidence from a paired design. Each
+manifest line stores the profile and model mode, the model identifiers (never credentials), the
+timings, the human-latency and provisioning parameters, the budgets, and the code revision with a flag
+for uncommitted changes to the experiment code. The four agents' prompt templates
+(\texttt{src/acde/llm/prompts/}) are identical in the two code revisions the campaign used.
+
+
+\section*{Supplementary Note: Adversarial corpus}
+Supplementary Tables~S5--S7 complete Table~5 of the main text, which grades the corpus after the two
+contract-layer fixes on the pinned policy-engine release (0.68.0). Under release 1.19.1 the gate fails
+open on the same \NAdversarialNewerAfterFailOpen{} cases before and after the fixes. In every one, the
+projected cost and the remaining budget are both floating-point powers of ten with the cost the larger,
+such as 1000.0 against 10.0 or $10^9$ against 100.0. The contract-layer row counts malformed proposals
+refused before they reach the gate and is not part of the overall row. The fixes moved the
+operational-floor and malformed-parameter cases to the contract layer, which is why the gate-graded
+count fell from \NAdversarialBeforeCases{} to \NAdversarialCases{} while the contract-layer count rose
+from \NAdversarialBeforeContractCases{} to \NAdversarialContractCases{}.
+
+\bibliographystyle{naturemag}
+\bibliography{refs}
+\end{document}

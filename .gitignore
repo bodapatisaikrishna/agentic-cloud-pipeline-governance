@@ -27,6 +27,7 @@ data/*
 
 # LaTeX build output (reproducible from paper/data/ + paper/generated/ via `make paper-repro-quick`)
 paper/build/
+paper/build_sr/
 
 # OS
 .DS_Store
