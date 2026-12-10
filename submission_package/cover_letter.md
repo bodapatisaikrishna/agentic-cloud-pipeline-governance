@@ -14,7 +14,7 @@ Dear [Editor's name],
 
 We submit the manuscript "Beyond Mock Evaluation: A Live-Model Assessment of Policy-Bounded LLM Agents for Cloud Data Pipeline Operations" for consideration as a [regular article / replication study] in [Journal name].
 
-A recent proposal reports that four policy-gated LLM agents improve recovery time, cost and manual
+A recent proposal reports that four policy-bounded LLM agents improve recovery time, cost and manual
 workload when governing cloud data pipelines. It does not say whether those gains were measured
 with a real model or a mock. We implemented the design and evaluated it in a 560-run campaign with a
 live remote model, three non-LLM comparators and a mock-model arm. The results only partly support

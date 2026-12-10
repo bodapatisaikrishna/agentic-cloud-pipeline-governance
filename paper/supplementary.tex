@@ -39,7 +39,7 @@ In the first version the audit row was written \emph{after} execution. A crash i
 whether an out-of-memory kill or a lost database connection, could therefore let an action take
 effect without any record of it, and because the control loop catches per-tick exceptions the loss
 would probably have gone unnoticed. Since the system's central promise is that every action is both
-gated and audited, a single unaudited action would be enough to break it. The intent row, which
+policy-bounded and audited, a single unaudited action would be enough to break it. The intent row, which
 already contains the policy verdict, is now committed \emph{before} execution and completed with the
 outcome afterwards. The record of what an agent intends to do should be durable before
 the agent does it.

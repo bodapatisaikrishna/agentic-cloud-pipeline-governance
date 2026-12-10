@@ -38,7 +38,7 @@ We re-implement the design and ask five research questions.
     independent of the policy code?
 \end{enumerate}
 
-Our thesis is that, for policy-gated LLM agents, the evaluation path largely decides the conclusion.
+Our thesis is that, for policy-bounded LLM agents, the evaluation path largely decides the conclusion.
 When the deterministic mock that the system's own tests use and a live remote model are run through the
 same code path, they disagree on recovery time, on decision quality and on manual interventions. Median recovery times differ by
 \NLiveVsMockMttrSDiff{}\,s, mostly because the live agents leave the fault to the simulated engineer
@@ -50,7 +50,7 @@ evaluator, since a governance claim drawn from a mock need not hold for the syst
 
 Only work that this campaign both implemented and measured is counted below as a contribution.
 \begin{enumerate}
-  \item \textbf{A controlled live-versus-mock measurement} of one policy-gated multi-agent system:
+  \item \textbf{A controlled live-versus-mock measurement} of one policy-bounded multi-agent system:
     \NRunsTotal{} runs over eight configurations (the full system, four single-agent ablations, and
     three non-agent comparators) and four injected faults, with per-run provenance and call-accurate
     LLM accounting (Sections~\ref{sec:method} and~\ref{sec:livemock}).
