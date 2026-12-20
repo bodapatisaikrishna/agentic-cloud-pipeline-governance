@@ -15,15 +15,15 @@ parallel would add its own load to the measurement.
 \toprule
 Item & Setting \\
 \midrule
-Host & One Apple M2 machine (arm64), 8 cores, 8\,GB memory, macOS 15.7.2; runs are strictly sequential \\
+Host & One Apple M2 machine (arm64), 8 cores, 8~GB memory, macOS 15.7.2; runs are strictly sequential \\
 Software & Docker 29.6.1; PostgreSQL 16.6; Redpanda v24.2.18; Apache Airflow 2.10.5 (Python 3.11); OPA 0.68.0 \\
-Batch data & Downscaled TPC-DS-derived~\cite{poess2002tpcds} synthetic fact table, 20{,}000 rows \\
-Live model & Reasoning agents: \texttt{nvidia/nemotron-3-ultra-550b-a55b}; monitoring: \texttt{nvidia/nemotron-3-super-120b-a12b}; NVIDIA API catalog, OpenAI-compatible endpoint, temperature 0; live arm run 22--25 Sept.\ 2026 \\
+Batch data & Downscaled TPC-DS-derived~\cite{poess2002tpcds} synthetic fact table, 20\,000 rows \\
+Live model & {\raggedright Reasoning agents: \texttt{nvidia/nemotron-3-ultra-550b-a55b}; monitoring: \texttt{nvidia/nemotron-3-super-120b-a12b}; NVIDIA API catalog, OpenAI-compatible endpoint, temperature 0; live arm run 22--25 Sept.\ 2026\par} \\
 LLM budget & \NBudgetCalls{} calls and \NBudgetTokens{} tokens per run \\
-Timing & 120\,s warm-up, 300\,s control loop, 5\,s settle; control tick 2\,s (default 15\,s) \\
-Human model & Log-normal delay, median \NHumanMedian{}\,s, $\sigma=\NHumanSigma{}$ \\
-Cost model & Static allocation 8 units, right-sized 3 units, horizon 300\,s; 0.05 per compute unit-second, 0.01 per GB-hour \\
-Baseline latencies & \texttt{rule\_based} resolves covered faults 30\,s after detection; \texttt{autoscale} 20\,s after detection \\
+Timing & 120~s warm-up, 300~s control loop, 5~s settle; control tick 2~s (default 15~s) \\
+Human model & Log-normal delay, median \NHumanMedian{}~s, $\sigma=\NHumanSigma{}$ \\
+Cost model & Static allocation 8 units, right-sized 3 units, horizon 300~s; 0.05 per compute unit-second, 0.01 per GB-hour \\
+Baseline latencies & \texttt{rule\_based} resolves covered faults 30~s after detection; \texttt{autoscale} 20~s after detection \\
 Policy limits & Rate limit of 5 actions per 10 minutes; default cost budget of 100 units per run \\
 \bottomrule
 \end{tabular}
@@ -39,8 +39,8 @@ monitoring (\texttt{recovery\_only}, \texttt{optimization\_only}, \texttt{schema
 
 The three non-agent configurations call no model and model a responder rather than run a deployed
 controller. In \texttt{baseline} every fault escalates to the simulated engineer. \texttt{rule\_based}
-resolves upstream delay, resource contention, and ingress burst 30\,s after detection and escalates
-schema drift; \texttt{autoscale} resolves resource contention and ingress burst 20\,s after detection
+resolves upstream delay, resource contention, and ingress burst 30~s after detection and escalates
+schema drift; \texttt{autoscale} resolves resource contention and ingress burst 20~s after detection
 and escalates the data faults. Their recovery times therefore encode latencies that we assumed, and
 they should be read as idealized comparators; they were never meant to measure a real rule engine or
 autoscaler.
@@ -54,8 +54,8 @@ model, arm B the non-agent configurations, whose results do not depend on the mo
 unit and integration tests run against: it reads the injected fault type and returns, for each agent,
 a fixed action the authors chose for that fault, with fixed token counts and no model latency. In
 effect it approximates an oracle for both decision quality and speed. The arms hold \NRunsArmA{},
-\NRunsArmB{}, and \NRunsArmC{} runs, \NRunsTotal{} in total. Each run has a 120\,s warm-up, the
-injected fault, a 300\,s control loop for agent configurations, and a 5\,s settle.
+\NRunsArmB{}, and \NRunsArmC{} runs, \NRunsTotal{} in total. Each run has a 120~s warm-up, the
+injected fault, a 300~s control loop for agent configurations, and a 5~s settle.
 
 \subsection{Design Rationale and Direction of Bias}\label{sec:rationale}
 Four choices in the measurement simplify the evaluation, and each is open to objection. We state here,
@@ -104,7 +104,8 @@ caps calls and tokens. Real calls, cache hits, degraded proposals, invalid outpu
 are counted where a call is made or skipped, so proposals served from the in-run cache are not double
 counted, and transient provider failures are no longer cached after the pilot showed that one rate-limit
 episode could otherwise degrade every later identical snapshot. Each run's seed is
-$\mathrm{sha256}(\texttt{config:scenario:replicate}) \bmod 2^{32}$, so configurations sharing a
+the SHA-256 hash of the string \texttt{config:\allowbreak scenario:\allowbreak replicate}, taken
+modulo $2^{32}$, so configurations sharing a
 (scenario, replicate) index are matched in name only and are treated as independent samples. Each
 manifest line records the model identifiers, timings, human and provisioning parameters, budgets, and
 code revision with a flag for uncommitted changes; runs with differing provenance are not merged
@@ -112,7 +113,7 @@ without a documented override. Prompt templates are released with the code. Supp
 Section~S-IV gives the accounting and provenance details.
 
 \subsection{Statistics}
-We report medians with interquartile ranges, together with bootstrap~\cite{efron1979} 95\% intervals for medians and
+We report medians with interquartile ranges (IQRs), together with bootstrap~\cite{efron1979} 95\% confidence intervals (CIs) for medians and
 for differences between medians. Each Cliff's $\delta$~\cite{cliff1993} is reported with its own bootstrap interval and
 read against the conventional thresholds: $|\delta|<0.147$ negligible, $0.147$--$0.33$ small,
 $0.33$--$0.474$ medium, and $\geq 0.474$ large~\cite{romano2006ordinal}. Mann--Whitney $U$ tests~\cite{mann1947}, the primary test because samples are unpaired, are
@@ -121,7 +122,7 @@ comparisons with \texttt{baseline} (Table~\ref{tab:effects}), and proportions ar
 intervals~\cite{wilson1927}. Because pooling over scenarios can let a scenario in which both groups
 are slow stand in for a treatment effect, every comparison is repeated as a scenario-stratified
 permutation test~\cite{good2005permutation}: values are ranked within each scenario, group labels are permuted within scenarios
-only (5{,}000 permutations), and the resulting $p$-values are Holm-corrected as the same family.
+only (5000 permutations), and the resulting $p$-values are Holm-corrected as the same family.
 The campaign was run before any comparison was written up, but it was never pre-registered, so all
 comparisons should be treated as exploratory.
 
@@ -135,10 +136,10 @@ semantics that shares no code with the Rego under test. Both were written by the
 independence lies in the code and does not extend to the people. As in the threat model, the agent controls only its own proposal.
 
 \subsection{Sensitivity}
-Each sampled human latency is $\mathrm{median}\cdot e^{\sigma Z}$ with $Z$ fixed by the seed, so a
+Each sampled human latency is $\mathrm{median}\cdot\exp(\sigma Z)$ with $Z$ fixed by the seed, so a
 human-handled outcome scales exactly with the assumed median. To re-evaluate a configuration at another
 human median, we rescale the baseline's runs and the configuration's human-resolved runs (MTTR of at
-least \NHumanResolvedMin{}\,s, Section~\ref{sec:humanartifact}) by the same factor and keep its
+least \NHumanResolvedMin{}~s, Section~\ref{sec:humanartifact}) by the same factor and keep its
 self-resolved runs fixed; the break-even, the human median below which it stops beating the baseline,
 is found by bisection. When the human closes most of a configuration's runs, the ratio of medians is
 the same at every human median and no break-even exists. The cost analysis sweeps the provisioning

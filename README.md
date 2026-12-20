@@ -203,8 +203,8 @@ Arm64-specific choices are in [`DEVIATIONS.md`](DEVIATIONS.md) (D-104t).
 
 | Path | Contents |
 |---|---|
-| [`paper/`](paper/) | IEEE journal manuscript (LaTeX), with every number generated from `paper/data/` |
-| [`submission_package/`](submission_package/) | `IEEE_Journal_Paper.pdf`, `IEEE_Journal_LaTeX_Source.zip` (Overleaf-ready), `Project_Report.docx` |
+| [`paper/`](paper/) | IEEE Access manuscript (LaTeX), with every number generated from `paper/data/`; author details go in [`paper/authors.tex`](paper/authors.tex) |
+| [`submission_package/`](submission_package/) | `IEEE_Access_Manuscript.pdf`, `IEEE_Access_Supplementary.pdf`, cover letter, [submission checklist](submission_package/SUBMISSION_CHECKLIST.md), `Project_Report.docx`. `make -C paper package` rebuilds them plus the LaTeX source zip (git-ignored: it bundles IEEE's fonts). `IEEE_Journal_*` is the same paper in the generic IEEEtran layout |
 | [`scripts/draw_architecture.py`](scripts/draw_architecture.py), [`scripts/draw_deployment.py`](scripts/draw_deployment.py) | Regenerate Fig. 1 and Fig. 2 |
 
 ## Documentation

@@ -2812,3 +2812,23 @@ call). Containment is therefore claimed for the pinned 0.68.0 only.
 exposed the gaps, the post-fix gate had never been graded under the release that failed open, and the
 "floating-point" attribution was untraced. *Alternative:* pin-only statement without re-grading
 (rejected: the reviewer asked whether the fix holds under 1.19.1, which needed the run).
+
+## D-113 — Manuscript moved to the IEEE Access template
+
+**Decision.** The manuscript uses IEEE's `ieeeaccess` class, because IEEE Access returns submissions
+that do not. IEEE's files are fetched by checksum (`make -C paper template`) and git-ignored: they
+include commercial fonts. *Alternative:* commit them (rejected: this repository is public).
+
+**Local build.** The class needs pdfTeX for its spot colour and font maps, and this project builds
+with tectonic (XeTeX). `paper/xetex_shim/spotcolor.sty` stands in for that one file locally and is
+never shipped. On IEEE's own sample the output matched IEEE's PDF (8 pages, same line breaks on page
+1). The source also compiles with pdfLaTeX, which IEEE uses (Overleaf, reported by the author on 2026-12-18).
+
+**Flat source.** `scripts/package_ieee_access.py` inlines every `\input` and replaces each `\N...`
+macro with its value, since the portal reads authors and abstract from the source. The PDF is built
+from that same file.
+
+**AI disclosure.** The acknowledgment said Claude assisted with "editing of the manuscript text".
+D-104r records substantial AI-assisted drafting and engineering, and IEEE policy requires naming the
+affected sections and the level of use. The old statement was therefore removed and the authors will
+write their own; until they do, the manuscript has none.

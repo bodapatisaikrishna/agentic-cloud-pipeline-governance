@@ -1,8 +1,7 @@
 \section{BACKGROUND AND RELATED WORK}\label{sec:related}
 
 \subsection{LLM Agents for Cloud Operations and Their Comparators}
-The base paper~\cite{kirubakaran2025governing} divides the system into a data plane, a policy plane
-and an agentic control plane whose four agents can do nothing beyond submitting a validated action
+The base paper~\cite{kirubakaran2025governing} divides the system into a data plane, a policy plane, and an agentic control plane whose four agents can do nothing beyond submitting a validated action
 proposal; we keep that decomposition and record every open decision in the accompanying artifact.
 Agents that observe a system and propose actions usually follow a reasoning-and-acting
 loop~\cite{yao2022react}. RCACopilot~\cite{chen2024rcacopilot} and RCAgent~\cite{wang2023rcagent}
@@ -28,7 +27,7 @@ live agent runs, and temperature-zero ``determinism'' depended on the serving
 configuration~\cite{gonuguntla2026replaygap}. Agent reliability also drops under production-like
 stress such as tool faults and rate limiting~\cite{gupta2026reliabilitybench}. TheAgentCompany~\cite{xu2024agentcompany}
 finds that even its best agent completes only about 30\% of consequential tasks in a high-fidelity
-simulated workplace, and a survey of more than 1{,}300 agentic benchmark
+simulated workplace, and a survey of more than 1300 agentic benchmark
 papers~\cite{rystrom2026agentbenchmarks} finds none meeting basic procedural-validity criteria for
 public-sector deployment. Speed and decision quality are also scored separately in recent work:
 AIOpsLab~\cite{chen2025aiopslab} grades cloud agents on detection, localization, and mitigation, and
@@ -40,11 +39,12 @@ version, weights release, serving provider, and system prompt~\cite{zhang2026tow
 this literature a controlled comparison of mock and live runs of one system through one code path.
 
 \subsection{Runtime Policy, Autonomy, and Adversarial Testing}
-The policy gate runs on Open Policy Agent~\cite{opa}. The base design's safety case is that the
+The policy gate runs on Open Policy Agent (OPA)~\cite{opa}. The base design's safety case is that the
 policy, not the model, bounds what can happen, which holds only if the policy behaves correctly on
 inputs its authors did not anticipate. Rego-style languages have been criticized as insufficiently
 expressive for agentic governance~\cite{joshi2026deontic}. ActGov~\cite{zhang2026actgov} validates
-each proposed tool call against an SMT-checked policy set, the same per-action gate our contract and
+each proposed tool call against a policy set checked with
+satisfiability modulo theories (SMT), the same per-action gate our contract and
 policies implement, and~\cite{zheng2026separating} separates an agent's \emph{permitted} autonomy from
 its \emph{capability} on an enterprise data-engineering agent close to ours. Shutdown incentives
 motivate kill switches and graduated autonomy~\cite{hadfieldmenell2016offswitch}. Among adversarial

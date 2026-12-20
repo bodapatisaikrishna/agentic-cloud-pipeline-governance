@@ -29,5 +29,10 @@ data/*
 paper/build/
 paper/build_sr/
 
+# IEEE's LaTeX template (fetched by `make -C paper template`; contains commercial fonts, so neither
+# it nor the submission zip that bundles it is redistributed here)
+paper/ieee_template/
+submission_package/IEEE_Access_LaTeX_Source.zip
+
 # OS
 .DS_Store

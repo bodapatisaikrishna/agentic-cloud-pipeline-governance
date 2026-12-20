@@ -22,7 +22,7 @@ arXiv:2512.23737, *"Governing Cloud Data Pipelines with Agentic AI"* (Kirubakara
   switch, blast-radius cap), an operator API and dashboard, RBAC and multi-tenancy, connectors
   (Airflow/Prefect), a Helm chart, an adversarial corpus, and a cross-model harness.
 - **GitHub:** https://github.com/bodapatisaikrishna/agentic-cloud-pipeline-governance (branch `main`)
-- **Authors (paper order):** B Sai Krishna, Vignes VM, I Mahalakshmi, Sri Harini MP, Keerthika T.
+- **Authors (paper order):** Sai Krishna Bodapati, Vignes VM, Inaganti Mahalakshmi, Sri Harini MP, Keerthika T.
 
 ## 2. Current status (2026-10-09)
 
@@ -43,14 +43,14 @@ under a deterministic **mock** LLM than under a **live** LLM. A mock evaluation 
 stand in for a live one.
 
 ### Layout
-- `paper/main.tex`: IEEEtran `[journal]` class. It `\input`s `sections/00_abstract.tex` through
+- `paper/main.tex`: IEEE Access `ieeeaccess` class (D-113); author details in `paper/authors.tex`. It `\input`s `sections/00_abstract.tex` through
   `08_conclusion.tex` (01 intro, 02 related, 03 problem, 03 system, 04 method, 05 results,
   06 lessons, 07 discussion, 08 conclusion).
 - `paper/generated/`: **auto-generated** tables, figures and `numbers.tex` (`\N...` macros). These
   files must never be hand-edited. Every number in the prose is a `\N...` macro, and no number is
   typed by hand.
-- `paper/refs.bib`: 30 verified references (14 arXiv-only; the rest are peer-reviewed) (arXiv DOIs use the form
-  `10.48550/arXiv.<id>`). IEEE-abbreviated venue names. No `note` fields beyond venue tags.
+- `paper/refs.bib`: 36 cited references (cited in IEEE form:
+  title, year, `arXiv:<id>`). IEEE-abbreviated venue names. No `note` fields beyond venue tags.
 - `paper/figures/system_architecture.pdf`: Figure 1, a vector, Visio-style drawing produced by
   `scripts/draw_architecture.py`. The old `system_architecture_7layer.png` was rejected by the
   professor as looking AI-generated, and is no longer used.
@@ -70,7 +70,7 @@ broken references:
 ```bash
 pdftotext paper/build/main.pdf - | grep -c "??"
 ```
-The result must be `0`. The PDF is currently 19 pages.
+The result must be `0`. The PDF is currently 15 pages.
 
 ### Headline results (all live unless noted; source: generated macros)
 | Item | Value |
@@ -114,7 +114,8 @@ The result must be `0`. The PDF is currently 19 pages.
   and `\label`s before and after each rewrite.
 
 ### Open items
-- Author affiliations, ORCIDs, corresponding email and target venue are **unset**.
+- Target venue is IEEE Access (D-113). Author affiliations, e-mails, biographies, ORCIDs, the
+  corresponding author and the funding statement are **unset**: fill in `paper/authors.tex`.
 - Testbed facts are verified (D-104s).
 - The cost metric is confounded (D-104s). A clean cost comparison needs a re-run after fixing `_reset_run` and the resource sampling.
 - The MTTR equation is `t_r − t_d` (detection → resolution, like the base paper). Non-agent configurations detect at injection, which is disclosed as a threat.

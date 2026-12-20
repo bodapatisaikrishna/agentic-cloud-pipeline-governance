@@ -35,6 +35,7 @@ from acde.analysis.paper_tables import (
     effects_table,
     fnum,
     fp,
+    group_digits,
     human_check_table,
     live_mock_table,
     llm_table,
@@ -114,9 +115,6 @@ def _usage_numbers(nums: Numbers, df: pd.DataFrame, prov: dict[str, Any] | None)
     """Live-arm LLM usage totals and the per-run budget caps, for the overhead paragraph."""
     live = df[df["arm"] == "live"]
 
-    def group_thousands(n: float) -> str:
-        return f"{int(n):,}".replace(",", "{,}")
-
     for arm, tag in (("live", "runsArmA"), ("static", "runsArmB"), ("mock", "runsArmC")):
         n_runs = df[(df["arm"] == arm) & (df["metric"] == "mttr_s")]["run_id"].nunique()
         nums.add(n_runs, tag)
@@ -124,14 +122,14 @@ def _usage_numbers(nums: Numbers, df: pd.DataFrame, prov: dict[str, Any] | None)
     calls = live[live["metric"] == "llm_calls"]["value"]
     if len(tokens):
         nums.add(len(tokens), "runsLive")
-        nums.add(group_thousands(tokens.sum()), "apiTokensTotal")
-        nums.add(group_thousands(tokens.max()), "apiTokensMaxRun")
-        nums.add(group_thousands(calls.sum()), "llmCallsTotal")
+        nums.add(group_digits(tokens.sum()), "apiTokensTotal")
+        nums.add(group_digits(tokens.max()), "apiTokensMaxRun")
+        nums.add(group_digits(calls.sum()), "llmCallsTotal")
         nums.add(int(calls.max()), "llmCallsMaxRun")
     budget = (prov or {}).get("llm_budget")
     if budget:
         nums.add(int(budget["max_calls_per_run"]), "budgetCalls")
-        nums.add(group_thousands(budget["max_tokens_per_run"]), "budgetTokens")
+        nums.add(group_digits(budget["max_tokens_per_run"]), "budgetTokens")
 
 
 def _human_numbers(nums: Numbers, human: pd.DataFrame, params: sens.ModelParams) -> None:

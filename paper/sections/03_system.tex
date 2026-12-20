@@ -15,7 +15,8 @@ the enterprise extension, each layer belongs to. Numbered markers follow one con
 \end{figure*}
 
 \subsection{Layers 1 and 2: Data Plane and Telemetry}
-A batch pipeline in Apache Airflow ingests a TPC-DS-derived~\cite{poess2002tpcds} dataset into
+A batch pipeline in Apache Airflow ingests a dataset derived from the TPC-DS
+decision-support benchmark~\cite{poess2002tpcds} into
 versioned warehouse partitions, and a streaming consumer reads from a Redpanda topic. All telemetry
 (pipeline metrics, resource usage, agent actions, failure events, and manual interventions) is written
 to a PostgreSQL schema, from which every metric in this paper is reconstructed; the same layer keeps
@@ -37,7 +38,7 @@ parameters, justification, and confidence. A typed schema validates each proposa
 action type outside the agent's allowlist and any scaling target that is not an integer of at least
 one. The second check was added after the adversarial corpus (Section~\ref{sec:results}) showed that
 it was missing. Output that fails validation is rejected and logged, the
-\texttt{agent\_output\_invalid} counter goes up, and that agent's turn becomes a \texttt{no\_action}.
+\texttt{agent\_output\_invalid} counter is incremented, and that agent's turn becomes a \texttt{no\_action}.
 Agents never emit or execute code.
 
 \subsection{Layer 4: Policy Gate}
@@ -49,14 +50,14 @@ verdicts (allow, deny, escalate, allow-and-notify) can come back, and if the pol
 unreachable the proposal is escalated, so nothing is ever allowed by default.
 
 \subsection{Layer 5: Execution and Audit}
-An intent row is committed before the executor starts and completed with the outcome afterwards, so
+An intent row is committed before the executor starts and completed with the outcome afterward, so
 a process that crashes halfway through still leaves a durable \texttt{executing} row behind (lesson L2, Supplementary
-Section~S-I). Handlers selected by action type trigger DAG runs, clear tasks, or patch pool slots in
+Section~S-I). Handlers selected by action type trigger runs of directed acyclic graphs (DAGs), clear tasks, or patch pool slots in
 Airflow, and perform rollbacks, quarantines, schema mappings, and desired-state updates in PostgreSQL.
 
 \subsection{Simulated Human}
 No real engineer was on call. Escalations were resolved by a simulator after a seeded log-normal delay
-with a median of \NHumanMedian{}\,s and $\sigma=\NHumanSigma{}$, values we picked rather than
+with a median of \NHumanMedian{}~s and $\sigma=\NHumanSigma{}$, values we picked rather than
 measured; Section~\ref{sec:sensitivity} reports how much the headline results depend on them.
 
 \subsection{Implemented but Not Evaluated}\label{sec:notevaluated}
@@ -68,5 +69,5 @@ paper's model-independence claim~\cite{kirubakaran2025governing}; no sweep over 
 run. A \emph{trust core} adds graduated autonomy (\texttt{shadow}, \texttt{approval}, and
 \texttt{autonomous} modes), a durable kill switch checked every tick, and an hourly per-target
 blast-radius cap; every campaign run used \texttt{autonomous} mode, so no mode transition or
-kill-switch latency was measured. Layer~7 adds an operator API, role-based access control, and a
+kill-switch latency was measured. Layer~7 adds an operator application programming interface (API), role-based access control, and a
 tenant registry, which together support multi-tenant deployment.

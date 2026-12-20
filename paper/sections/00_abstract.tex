@@ -1,25 +1,25 @@
 \begin{abstract}
-A recent design governs cloud data pipelines with policy-bounded LLM agents but does not say whether a
-real model produced its reported gains. We re-implement it (four bounded agents behind a policy engine)
+A recent design governs cloud data pipelines with policy-bounded large language model agents but does not say whether a
+real model produced its reported gains. We re-implement it (four agents behind a policy engine)
 and run it through one code path with a live model and with its test mock, a rule table mapping each fault type to an
-accepted mitigation. The two evaluations disagree in kind rather than degree: the mock recovers in \NLiveVsMockMttrSMock{}\,s and
-always chooses an accepted mitigation; the live system needs \NLiveVsMockMttrSLive{}\,s and chooses
-one in only \NDecisionCorrectCountFull{} of \NNFull{} runs, although every agent is told the injected
-fault type. Model calls take a median \NLlmLatencyMedianFull{}\,s per run; most of the gap is escalation to the
+accepted mitigation. The two evaluations disagree in kind rather than degree: the mock recovers in \NLiveVsMockMttrSMock{}~s and
+always chooses an accepted mitigation; the live system needs \NLiveVsMockMttrSLive{}~s and chooses
+one in only \NDecisionCorrectCountFull{} of \NNFull{} runs, although every agent is told the fault type. Model calls take a median \NLlmLatencyMedianFull{}~s per run; most of the gap is escalation to the
 simulated engineer. Over \NRunsTotal{} runs (four faults, eight
-configurations), the live system also raises median manual-intervention requests
-from \NIntervBaselineMedianShort{} to \NIntervFullMedianShort{}, and two idealized non-LLM baselines
+configurations), the live system raises median manual-intervention requests
+from \NIntervBaselineMedianShort{} to \NIntervFullMedianShort{}, and two idealized baselines without a language model
 recover faster. Its \NRelpctAbsMttrSFull{}\% recovery-time and \NRelpctAbsCostUnitsFull{}\% cost
 reductions against static orchestration are not attributable to the agents: a flaw in the simulated engineer
 produces most of the first, and an assumed provisioning gap most of the second. An adversarial corpus
-graded by an oracle that shares no code with the policy exposed two contract-layer gaps; once they
-were fixed, containment is $\geq\NAdversarialWilsonLo{}$, though only on the pinned policy-engine
-release. Evidence is limited to one host, one model pairing, synthetic data and modeled baselines.
+graded by an independent oracle
+exposed two contract-layer gaps; once they
+were fixed, containment is at least \NAdversarialWilsonLo{}, though only on the pinned policy-engine
+release. Evidence is limited to one host, one model pairing, synthetic data, and modeled baselines.
 For this class of system, a mock-only evaluation probably says more about the mock than about the
 deployed system.
 \end{abstract}
 
-\begin{IEEEkeywords}
-Large language models, multi-agent systems, AIOps, cloud computing, data pipelines,
-policy-based management, software reliability, evaluation methodology
-\end{IEEEkeywords}
+\begin{keywords}
+AIOps, cloud computing, data pipelines, evaluation methodology, large language models, multi-agent
+systems, policy-based management, software reliability.
+\end{keywords}

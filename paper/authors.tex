@@ -1,0 +1,50 @@
+% Fill in every \AUTHOR{...} below. Nothing else in the manuscript needs author input.
+% Two authors at the same institution share one \address number: give them the same
+% \authorrefmark and delete the spare \address line.
+
+% Institution your project report was submitted to; printed in the reference list.
+\newcommand{\ReportInstitution}{\AUTHOR{institution that received the project report}}
+
+\newcommand{\AccessFrontMatter}{%
+\author{\uppercase{Sai Krishna Bodapati}\authorrefmark{1},
+\uppercase{Vignes VM}\authorrefmark{2},
+\uppercase{Inaganti Mahalakshmi}\authorrefmark{3},
+\uppercase{Sri Harini MP}\authorrefmark{4}, and
+\uppercase{Keerthika~T}\authorrefmark{5}}
+
+\address[1]{\AUTHOR{Department, institution, city, postal code, country} (e-mail: \AUTHOR{Sai Krishna Bodapati's e-mail})}
+\address[2]{\AUTHOR{Department, institution, city, postal code, country} (e-mail: \AUTHOR{Vignes VM's e-mail})}
+\address[3]{\AUTHOR{Department, institution, city, postal code, country} (e-mail: \AUTHOR{Inaganti Mahalakshmi's e-mail})}
+\address[4]{\AUTHOR{Department, institution, city, postal code, country} (e-mail: \AUTHOR{Sri Harini MP's e-mail})}
+\address[5]{\AUTHOR{Department, institution, city, postal code, country} (e-mail: \AUTHOR{Keerthika T's e-mail})}
+
+\tfootnote{\AUTHOR{Funding statement: sponsor and grant number, or ``This work received no external funding.''}}
+
+\corresp{Corresponding author: \AUTHOR{name} (e-mail: \AUTHOR{e-mail}).}
+}
+
+% IEEE Access requires a short biography for ALL authors. Expected content: degrees (field,
+% institution, city, country, year), current position, research interests. With a portrait, use
+%   \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{photo.png}}]{Name}
+% instead of IEEEbiographynophoto.
+\newcommand{\AccessBiographies}{%
+\begin{IEEEbiographynophoto}{Sai Krishna Bodapati}
+\AUTHOR{Biography: degrees with field, institution, city, country and year; current position; research interests.}
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Vignes VM}
+\AUTHOR{Biography, same content.}
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Inaganti Mahalakshmi}
+\AUTHOR{Biography, same content.}
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Sri Harini MP}
+\AUTHOR{Biography, same content.}
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Keerthika T}
+\AUTHOR{Biography, same content. The title Dr. may be used here, but not in the author list.}
+\end{IEEEbiographynophoto}
+}

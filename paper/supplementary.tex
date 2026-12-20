@@ -17,7 +17,7 @@
 \input{generated/numbers.tex}
 
 \title{Supplementary Material for ``Beyond Mock Evaluation: A Live-Model Assessment of Policy-Bounded LLM Agents for Cloud Data Pipeline Operations''}
-\author{\IEEEauthorblockN{B Sai Krishna, Vignes VM, I Mahalakshmi, Sri Harini MP, and Keerthika T}}
+\author{\IEEEauthorblockN{Sai Krishna Bodapati, Vignes VM, Inaganti Mahalakshmi, Sri Harini MP, and Keerthika T}}
 \markboth{}{}
 
 \begin{document}
@@ -30,7 +30,7 @@ experiment rather than through a failing test.
 
 \subsection{L1: The Shared Resource Nobody Declared Concurrency-Unsafe}\label{sup:l1}
 Although the base design describes execution as deterministic and auditable~\cite{kirubakaran2025governing}, our code for creating a
-versioned partition read the current maximum version and then dropped, created and registered a
+versioned partition read the current maximum version and then dropped, created, and registered a
 table in separate statements with no lock held, so that two callers working on the same partition at
 once could arrive at the same next version. The symptom was an intermittent failure in continuous
 integration. Rather than rerun the job until it passed, we traced it and found that a replay issued by
@@ -46,7 +46,7 @@ effect without any record of it, and because the control loop catches per-tick e
 would probably have gone unnoticed. Since the system's central promise is that every action is both
 policy-bounded and audited, a single unaudited action would be enough to break it. The intent row, which
 already contains the policy verdict, is now committed \emph{before} execution and completed with the
-outcome afterwards. The record of what an agent intends to do should be durable before
+outcome afterward. The record of what an agent intends to do should be durable before
 the agent does it.
 
 \subsection{L3: The Detector That Had No Callers}\label{sup:l3}
@@ -70,7 +70,7 @@ experiment's own vocabulary cannot move into production without an explicit mapp
 
 \subsection{L5: Hermeticity by Enumeration Does Not Scale}\label{sup:l5}
 One class of unit-test failure kept recurring: a test that did not mock one module's database handle
-turned a millisecond test into a thirty-second connection-pool timeout. We patched it one test at a
+turned a millisecond test into a 30-s connection-pool timeout. We patched it one test at a
 time, four times over, before dealing with the cause. All such calls
 now go through a single connection-pool accessor, which the test setup patches to fail at once. When
 we removed one essential mock to check the guard, six tests failed within seconds and each one named
@@ -78,7 +78,7 @@ the cause. A bug that has been fixed four times in four places is a sign that th
 mechanism producing it needs to change.
 
 \section{Adversarial Corpus Before the Fixes and Under Another Policy-Engine Release}\label{sup:adversarial}
-Tables~\ref{tab:sup_adv_before}--\ref{tab:sup_adv_newer_after} complete Table~VII of the paper,
+Tables~\ref{tab:sup_adv_before}--\ref{tab:sup_adv_newer_after} complete Table~7 of the paper,
 which grades the corpus after the two contract-layer fixes on the pinned policy-engine release
 (0.68.0). Before the fixes, the operational-floor and malformed-parameter categories had no oracle
 verdict; their rows give what the gate did with them instead. Under release 1.19.1 the gate fails
@@ -143,7 +143,7 @@ on the same target.
 \section{LLM Accounting and Provenance}\label{sup:accounting}
 \emph{Accounting.} When a snapshot has already been seen in the same run, its proposal is served from
 an in-run cache, and summing per-action token columns would then count one real call more than once.
-We therefore count real calls, cache hits, degraded proposals, invalid outputs, tokens and latency at
+We therefore count real calls, cache hits, degraded proposals, invalid outputs, tokens, and latency at
 the point where a call is made or skipped. A proposal is degraded if the budget has run out, the provider is
 unavailable, or it replays an earlier degradation. The pilot showed that caching a transient provider
 failure let a single rate-limit episode degrade every later identical snapshot; transient failures are
@@ -155,7 +155,7 @@ and no output that failed the schema reached the final runs. That holds for this
 not expect it to hold in general. Across the \NRunsLive{} live-arm runs the agents made \NLlmCallsTotal{} real
 calls and consumed \NApiTokensTotal{} API tokens; the largest run used \NApiTokensMaxRun{} tokens
 against a cap of \NBudgetTokens{}, and at most \NLlmCallsMaxRun{} calls against a cap of
-\NBudgetCalls{}. Per-run model latency is small relative to the 300\,s control loop. We do not convert
+\NBudgetCalls{}. Per-run model latency is small relative to the 300~s control loop. We do not convert
 tokens into money, because the provider's per-token prices were not recorded with the runs.
 
 \begin{table*}[!t]
@@ -177,7 +177,7 @@ for uncommitted changes to the experiment code. The four agents' prompt template
 (\texttt{src/acde/llm/prompts/}) are identical in the two code revisions the campaign used.
 
 \section{Additional Figures}\label{sup:figures}
-Fig.~\ref{fig:sup_scenarios} plots the per-scenario MTTR of Table~V of the main paper, and
+Fig.~\ref{fig:sup_scenarios} plots the per-scenario MTTR of Table~5 of the main paper, and
 Fig.~\ref{fig:sup_cost} plots the cost sweep behind the static break-even of its sensitivity table.
 
 \begin{figure*}[!t]

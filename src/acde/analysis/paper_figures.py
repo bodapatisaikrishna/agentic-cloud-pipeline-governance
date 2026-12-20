@@ -324,10 +324,13 @@ def scenario_heatmap(table: pd.DataFrame, out: Path) -> None:
     ax.set_xticklabels(labels, fontsize=6.5)
     ax.set_yticks(range(table.shape[0]))
     ax.set_yticklabels(list(table.index), fontsize=6.5)
+    midpoint = (data.min() + data.max()) / 2
     for i in range(table.shape[0]):
         for j in range(table.shape[1]):
+            # Dark text on the light half of viridis; white is unreadable on yellow and green.
+            colour = "black" if data[i, j] > midpoint else "white"
             ax.text(
-                j, i, f"{table.iloc[i, j]:.0f}", ha="center", va="center", fontsize=6, color="white"
+                j, i, f"{table.iloc[i, j]:.0f}", ha="center", va="center", fontsize=6, color=colour
             )
     fig.colorbar(im, ax=ax, label="Median MTTR (s), log$_{10}$")
     _save(fig, out)

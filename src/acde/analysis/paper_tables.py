@@ -55,6 +55,12 @@ def true_minus(text: str) -> str:
     return r"\ensuremath{-}" + text[1:] if text.startswith("-") else text
 
 
+def group_digits(x: float) -> str:
+    """Integer in IEEE style: thin spaces from five digits up, none in a four-digit number."""
+    text = f"{x:,.0f}"
+    return text.replace(",", r"\," if abs(x) >= 9999.5 else "")
+
+
 def fnum(x: float | None, sig: int = 3) -> str:
     """Compact fixed-significance number; ``--`` for missing."""
     if x is None or (isinstance(x, float) and x != x):
@@ -63,7 +69,7 @@ def fnum(x: float | None, sig: int = 3) -> str:
         return "0"
     mag = abs(x)
     if mag >= 1000:
-        return true_minus(f"{x:,.0f}".replace(",", "{,}"))
+        return true_minus(group_digits(x))
     return true_minus(f"{x:.{max(sig - 1 - int(f'{mag:e}'.split('e')[1]), 0)}f}")
 
 

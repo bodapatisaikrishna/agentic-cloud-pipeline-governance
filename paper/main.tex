@@ -1,35 +1,54 @@
-\documentclass[journal]{IEEEtran}
-\usepackage{amsmath}
-% Times text and math: tectonic runs XeTeX, which cannot load IEEEtran's ptm fonts.
-\usepackage[varg]{newtxmath}
-\usepackage{fontspec}
-\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
-\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=MatchLowercase]
+\documentclass{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage{graphicx}
-\usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
+\usepackage{textcomp}
 \usepackage{url}
-\usepackage{cite}
+
+% Bold math setup copied from the IEEE Access template (05/13/2026).
+\usepackage{bm}
+\makeatletter
+\AtBeginDocument{\DeclareMathVersion{bold}
+\SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
+\SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathrm}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathit}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathbf}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathtt}{bold}{OT1}{pcr}{b}{n}
+\SetSymbolFont{symbols}{bold}{OMS}{cmsy}{b}{n}
+\renewcommand\boldmath{\@nomath\boldmath\mathversion{bold}}}
+\makeatother
 
 % Generated statistics (paper/generated/numbers.tex): the manuscript quotes no hand-typed result.
 \input{generated/numbers.tex}
 
-% Marks anything the author must supply or decide; the build fails if one survives to submission.
+% Marks anything the authors must supply; `make -C paper check` fails while one survives.
 \newcommand{\AUTHOR}[1]{\textbf{[\,#1\,]}}
+
+% Affiliations, e-mails, funding and biographies: everything the authors fill in is in this file.
+\input{authors.tex}
+
+\begin{document}
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.2024.0429000}
 
 \title{Beyond Mock Evaluation: A Live-Model Assessment of Policy-Bounded LLM Agents for Cloud Data Pipeline Operations}
 
-\author{\IEEEauthorblockN{B Sai Krishna, Vignes VM, I Mahalakshmi, Sri Harini MP, and Keerthika T}}
+\AccessFrontMatter
 
-\markboth{}{}
-
-\begin{document}
-\maketitle
+\markboth
+{Bodapati \headeretal: Beyond Mock Evaluation: A Live-Model Assessment of Policy-Bounded LLM Agents}
+{Bodapati \headeretal: Beyond Mock Evaluation: A Live-Model Assessment of Policy-Bounded LLM Agents}
 
 \input{sections/00_abstract}
+
+\titlepgskip=-21pt
+
+\maketitle
+
 \input{sections/01_intro}
 \input{sections/02_related}
 \input{sections/03_problem}
@@ -43,5 +62,9 @@
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
+
+\AccessBiographies
+
+\EOD
 
 \end{document}

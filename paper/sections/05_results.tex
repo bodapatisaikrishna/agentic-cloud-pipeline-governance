@@ -34,21 +34,21 @@ that differ only in the model: the live model of arm A and the deterministic moc
 evaluations differ on all five metrics, each with a large Cliff's $\delta$ whose interval excludes
 zero.
 
-\emph{Recovery time.} The live median MTTR is \NLiveVsMockMttrSLive{}\,s against
-\NLiveVsMockMttrSMock{}\,s under the mock, a difference of \NLiveVsMockMttrSDiff{}\,s (Cliff's
+\emph{Recovery time.} The live median MTTR is \NLiveVsMockMttrSLive{}~s against
+\NLiveVsMockMttrSMock{}~s under the mock, a difference of \NLiveVsMockMttrSDiff{}~s (Cliff's
 $\delta=\NLiveVsMockMttrSDelta{}$). The ratio $R_{\mathrm{MTTR}}$ of \eqref{eq:ratio} is not reported, since the
 near-zero mock median would dominate it. Little of the gap is model latency, because the live calls
-take a median of \NLlmLatencyMedianFull{}\,s per run (at most \NLlmLatencyMaxFull{}\,s), about
+take a median of \NLlmLatencyMedianFull{}~s per run (at most \NLlmLatencyMaxFull{}~s), about
 \NLlmLatencySharePctFull{}\% of the live median; most of the remainder is escalation. Only \NSelfResolvedFull{} of
-the \NNFull{} live runs recovered in under \NHumanResolvedMin{}\,s (median
-\NMttrSelfResolvedFull{}\,s); the other \NHumanResolvedFull{} took long enough that
+the \NNFull{} live runs recovered in under \NHumanResolvedMin{}~s (median
+\NMttrSelfResolvedFull{}~s); the other \NHumanResolvedFull{} took long enough that
 Section~\ref{sec:humanartifact} attributes them to the simulated engineer.
 
 \emph{Decision quality and escalation.} The correct-mitigation rate rises from
 \NLiveVsMockDecisionCorrectLive{} live to \NLiveVsMockDecisionCorrectMock{} under the mock, and
 manual interventions fall from \NLiveVsMockManualInterventionsLive{} to
 \NLiveVsMockManualInterventionsMock{}. Freshness, which is non-zero only in the two scenarios whose
-fault stalls ingestion, falls from \NLiveVsMockFreshnessSLive{}\,s to \NLiveVsMockFreshnessSMock{}\,s.
+fault stalls ingestion, falls from \NLiveVsMockFreshnessSLive{}~s to \NLiveVsMockFreshnessSMock{}~s.
 
 \emph{Cost.} On cost the direction is reversed, and the live arm is cheaper (\NLiveVsMockCostUnitsLive{} vs.\
 \NLiveVsMockCostUnitsMock{} units), and the mock is costlier than \texttt{baseline}. In our view most of
@@ -131,14 +131,14 @@ correctly in fewer than half of its runs, whereas the mock scores \NLiveVsMockDe
 Tables~\ref{tab:main} and~\ref{tab:effects} and Figs.~\ref{fig:mttr} and~\ref{fig:effects} report
 every configuration against \texttt{baseline}. \texttt{rule\_based} and \texttt{autoscale} call no
 model, yet both beat every agent configuration on MTTR: \texttt{rule\_based} reaches
-\NMttrRuleBasedMedian{}\,s ($\NRelpctMttrSRuleBased{}$\%, $\delta=\NDeltaMttrSRuleBased{}$) and
-\texttt{autoscale} \NMttrAutoscaleMedian{}\,s ($\NRelpctMttrSAutoscale{}$\%,
+\NMttrRuleBasedMedian{}~s ($\NRelpctMttrSRuleBased{}$\%, $\delta=\NDeltaMttrSRuleBased{}$) and
+\texttt{autoscale} \NMttrAutoscaleMedian{}~s ($\NRelpctMttrSAutoscale{}$\%,
 $\delta=\NDeltaMttrSAutoscale{}$), against $\NRelpctMttrSFull{}$\% for \texttt{full}. Both are
 bimodal. \texttt{autoscale} resolves \NSelfResolvedAutoscale{} of \NNAutoscale{} runs at
-\NMttrSelfResolvedAutoscale{}\,s and leaves the rest to the engineer (median
-\NHumanMttrAutoscale{}\,s), so its pooled median lies between the modes; \texttt{rule\_based} resolves
-\NSelfResolvedRuleBased{} of \NNRuleBased{} at \NMttrSelfResolvedRuleBased{}\,s (human-resolved
-median \NHumanMttrRuleBased{}\,s). Manual interventions fall for both
+\NMttrSelfResolvedAutoscale{}~s and leaves the rest to the engineer (median
+\NHumanMttrAutoscale{}~s), so its pooled median lies between the modes; \texttt{rule\_based} resolves
+\NSelfResolvedRuleBased{} of \NNRuleBased{} at \NMttrSelfResolvedRuleBased{}~s (human-resolved
+median \NHumanMttrRuleBased{}~s). Manual interventions fall for both
 (\mbox{\NRelpctManualInterventionsRuleBased{}\%} and \mbox{\NRelpctManualInterventionsAutoscale{}\%})
 but rise for \texttt{full}. On cost, \texttt{autoscale} reaches \NRelpctCostUnitsAutoscale{}\%
 against \NRelpctCostUnitsFull{}\% for \texttt{full}, and \texttt{rule\_based}, which does not
@@ -150,20 +150,20 @@ the agent system beats cheap automation on neither recovery time nor manual inte
 
 \subsection{Comparison With Static Orchestration}\label{sec:rq1}
 
-Against \texttt{baseline}, \texttt{full} changes MTTR~\eqref{eq:mttr} from \NMttrBaselineMedian{}\,s
-to \NMttrFullMedian{}\,s ($\Delta=\NDiffMttrSFull{}$\,s, $\NRelpctMttrSFull{}$\%,
+Against \texttt{baseline}, \texttt{full} changes MTTR~\eqref{eq:mttr} from \NMttrBaselineMedian{}~s
+to \NMttrFullMedian{}~s ($\Delta=\NDiffMttrSFull{}$~s, $\NRelpctMttrSFull{}$\%,
 $\delta=\NDeltaMttrSFull{}$, $p_{\mathrm{Holm}}\NPHolmMttrSFull{}$) and cost from
 \NCostBaselineMedian{} to \NCostFullMedian{} units ($\NRelpctCostUnitsFull{}$\%,
 $\delta=\NDeltaCostUnitsFull{}$, $p_{\mathrm{Holm}}\NPHolmCostUnitsFull{}$). Both differences are
 statistically robust: all \NStratAgree{} of the \NHolmFamily{} comparisons in
 Table~\ref{tab:effects} keep their verdict under the scenario-stratified permutation test, whose
 Holm-corrected $p$-values for \texttt{full} are \NPStratMttrSFull{} (MTTR), \NPStratCostUnitsFull{}
-(cost), and \NPStratManualInterventionsFull{} (manual interventions), the smallest that 5{,}000
+(cost), and \NPStratManualInterventionsFull{} (manual interventions), the smallest that 5000
 permutations resolve. We do not, however, attribute either of them to the agents. Most of the MTTR reduction comes from the
 simulated engineer's per-escalation draws (Section~\ref{sec:humanartifact}), and the clock stops at
 the first allowed action, correct or not: the \NNFullCorrect{} \texttt{full} runs with an accepted
-mitigation have a median MTTR of \NMttrFullCorrect{}\,s, the \NNFullIncorrect{} without one
-\NMttrFullIncorrect{}\,s. Most of the cost reduction comes from the assumed provisioning term
+mitigation have a median MTTR of \NMttrFullCorrect{}~s, the \NNFullIncorrect{} without one
+\NMttrFullIncorrect{}~s. Most of the cost reduction comes from the assumed provisioning term
 of~\eqref{eq:cost}: \NCostProvisioningFull{} against \NCostProvisioningBaseline{} units, whereas the
 metered medians are \NCostMeteredMedianFull{} and \NCostMeteredMedianBaseline{} units and cover
 different time windows (Section~\ref{sec:limitations}). The saving also depends on the scenario
@@ -232,13 +232,13 @@ exists: their MTTR scales with the assumed human latency exactly as the baseline
 \texttt{full}'s median stays at \NHumanScaleRatioFull{} of the baseline's at every human median, a
 ratio set by the simulator's per-escalation draws (Section~\ref{sec:humanartifact}), not by automation
 speed. A break-even exists only where a configuration resolves many faults itself:
-\NBreakEvenHumanRuleBased{}\,s for \texttt{rule\_based} and \NBreakEvenHumanAutoscale{}\,s for
-\texttt{autoscale}, far below the assumed \NHumanMedian{}\,s, so their advantage survives a much
+\NBreakEvenHumanRuleBased{}~s for \texttt{rule\_based} and \NBreakEvenHumanAutoscale{}~s for
+\texttt{autoscale}, far below the assumed \NHumanMedian{}~s, so their advantage survives a much
 faster engineer. On cost, \texttt{full}'s break-even is a static level of \NBreakEvenStaticFull{}
 units, below its own right-sized \NRightsizedUnits{} units only because the break-even also includes
 the confounded metered difference; from the provisioning term alone, the cost reduction equals the
 gap assumed against the static \NStaticUnits{} units by construction. The human-resolved
-classification uses the \NHumanResolvedMin{}\,s threshold, not a recorded resolution path.
+classification uses the \NHumanResolvedMin{}~s threshold, not a recorded resolution path.
 
 \subsection{Adversarial Containment}\label{sec:adversarial}
 

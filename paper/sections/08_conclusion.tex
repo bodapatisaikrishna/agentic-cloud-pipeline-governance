@@ -14,7 +14,7 @@ fixes and only on the pinned policy-engine release.
 In our judgment the most consequential result concerns the evaluation rather than the design. Run
 along the same code path, the deterministic mock and the live model led to quite different
 conclusions, with median recovery times
-of \NLiveVsMockMttrSMock{}\,s and \NLiveVsMockMttrSLive{}\,s, a gap set mostly by escalation rather
+of \NLiveVsMockMttrSMock{}~s and \NLiveVsMockMttrSLive{}~s, a gap set mostly by escalation rather
 than model latency, and a perfect correct-mitigation score under the mock that the live model did not
 approach. Because the mock is oracle-like, this gap is an upper bound on what a mock can hide; because
 our other simplifications favor the live agents, the live system's shortfalls are, if anything,

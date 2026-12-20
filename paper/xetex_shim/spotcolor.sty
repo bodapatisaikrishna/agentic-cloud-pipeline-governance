@@ -1,0 +1,14 @@
+% Local stand-in for the pdfTeX-only spotcolor.sty in the IEEE Access template, so that tectonic
+% (XeTeX) can build a faithful PDF. The submission zip ships IEEE's own files, never this one.
+\ProvidesPackage{spotcolor}[2026/12/18 XeTeX stand-in for IEEE Access]
+\RequirePackage{graphics}
+\newcommand\SpotSpace{}
+\newcommand\NewSpotColorSpace[1]{}
+\newcommand\AddSpotColor[4]{}
+\newcommand\SetPageColorSpace[1]{}
+\def\color@spotcolor#1#2{\color@cmyk#1{1,0.3,0,0.2}}% CMYK equivalent of PANTONE 3015 C
+% The class sets the trim size through pdfTeX registers; XeTeX needs its own.
+\AtBeginDocument{\AtBeginDvi{\special{papersize=576bp,782.929bp}}%
+  \pdfpagewidth=576bp \pdfpageheight=782.929bp
+  \special{pdf:mapfile t1-times.map}\special{pdf:mapfile t1-formata.map}%
+  \special{pdf:mapfile t1-giovannistd.map}}

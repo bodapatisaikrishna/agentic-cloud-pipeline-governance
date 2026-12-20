@@ -1,6 +1,6 @@
 \section{INTRODUCTION}\label{sec:intro}
 
-In practice the failures that stop a data pipeline tend to be ordinary ones, such as a column that
+\PARstart{I}{n} practice the failures that stop a data pipeline tend to be ordinary ones, such as a column that
 changes type upstream, a source that goes quiet, a co-tenant that takes the compute the pipeline
 needs, or a burst of ingress beyond capacity.
 Foidl et al. counted 41 influencing factors behind quality and reliability failures in real
@@ -22,11 +22,10 @@ is static orchestration with autoscaling disabled, although non-LLM automation a
 production scale~\cite{rzadca2020autopilot}. The safety case rests on the policy gate, but nobody has
 tried to get an adversarial proposal past it; agent-security benchmarks report high attack success against
 weak defenses~\cite{debenedetti2024agentdojo,zhang2024asb}, and the policy language has been
-criticized as too weak for agentic governance~\cite{joshi2026deontic}. Finally, no intervals, effect
-sizes or run counts are reported, and the model families are treated as interchangeable even though
+criticized as too weak for agentic governance~\cite{joshi2026deontic}. Finally, no intervals, effect sizes, or run counts are reported, and the model families are treated as interchangeable even though
 agent behavior is known to change with the model and the provider~\cite{sanna2025crossllm,zhang2026towardagentic}.
 
-We re-implement the design and ask five research questions.
+We re-implement the design and ask five research questions (RQs).
 \begin{enumerate}
   \item[\textbf{RQ1:}] With a real model in the loop, does the full system outperform static
     orchestration on recovery time, cost, and manual interventions?
@@ -40,8 +39,8 @@ We re-implement the design and ask five research questions.
 
 Our thesis is that, for policy-bounded LLM agents, the evaluation path largely decides the conclusion.
 When the deterministic mock that the system's own tests use and a live remote model are run through the
-same code path, they disagree on recovery time, on decision quality and on manual interventions. Median recovery times differ by
-\NLiveVsMockMttrSDiff{}\,s, mostly because the live agents leave the fault to the simulated engineer
+same code path, they disagree on recovery time, on decision quality, and on manual interventions. Median recovery times differ by
+\NLiveVsMockMttrSDiff{}~s, mostly because the live agents leave the fault to the simulated engineer
 rather than because model calls are slow, and the mock always chooses an accepted mitigation while
 the live model does so in fewer than half of its runs (Section~\ref{sec:livemock}). Because our mock is
 an oracle-like rule table, the size of this gap tells us how far the live system falls short of such a
@@ -72,12 +71,12 @@ design, policy language, or statistical method. The pattern it uses, an LLM agen
 action which a policy engine decides before execution, is shared by ActGov~\cite{zhang2026actgov} and
 by the enterprise data-engineering agent of~\cite{zheng2026separating}, and our questions apply to
 that wider class. The re-implementation is our own, so the results do not rest on the original
-authors' harness. Where the measurement simplifies, Section~\ref{sec:rationale} gives the direction of
+authors' harness. Parts of the text and several tables also appear in our own project
+report~\cite{saikrishna2026report}. Where the measurement simplifies, Section~\ref{sec:rationale} gives the direction of
 the bias it introduces; most of these simplifications work in the agents' favor, which means the
 shortfalls we report are probably understated.
 
-After reviewing related work (Section~\ref{sec:related}), we define the problem, the system and the
-experimental design in Sections~\ref{sec:problem}--\ref{sec:method}. The results in
+After reviewing related work (Section~\ref{sec:related}), we define the problem, the system, and the experimental design in Sections~\ref{sec:problem}--\ref{sec:method}. The results in
 Section~\ref{sec:results} open with the mock-versus-live comparison, since it governs how the rest
 should be read; the defects that the evaluation exposed follow in Section~\ref{sec:lessons}, and the
 paper closes with limitations (Section~\ref{sec:discussion}) and conclusions

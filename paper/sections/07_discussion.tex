@@ -24,7 +24,7 @@ We think the results support the following practices, and each is tied to a find
 For deployment, the decision-quality rate of $\NDeltaDecisionCorrectFull{}$ matters more than the
 headline MTTR. Taken with the rise in manual-intervention requests, it gives no support for running this
 class of system unattended against real infrastructure. A graduated trust ladder, with shadow,
-approval and autonomous modes, a kill switch and an action cap, seems the more defensible default, and
+approval, and autonomous modes, a kill switch, and an action cap, seems the more defensible default, and
 our implementation has one (Section~\ref{sec:notevaluated}), although whether it works has not been
 measured.
 
@@ -73,7 +73,7 @@ discussed in Section~\ref{sec:rationale}, where we argue that the negative findi
 with respect to them; three others need a further word here.
 
 \emph{Cost measurement.} The metered term of~\eqref{eq:cost} is integrated between two resource
-samples per run, a window that spans the 300\,s loop for agent configurations but only seconds for
+samples per run, a window that spans the 300~s loop for agent configurations but only seconds for
 non-agent ones. The Airflow pool size and streaming-worker target also carried over between runs, and
 the arms ran in a fixed order. Cost comparisons therefore rest mainly on the provisioning term, whose
 break-even we report (Section~\ref{sec:sensitivity}), and the per-run data store only the metered
@@ -83,7 +83,7 @@ samples all configurations over the same window would remove this confound.
 \emph{Scope of the evidence.} The live arm used one reasoning model and one monitoring model from one
 provider at temperature zero, and a median run rests on a handful of real calls
 (Section~\ref{sec:livemock}), so the results describe how this pairing chooses among mitigations for
-four labelled faults, not how a live agent behaves over a long incident. The testbed is a single
+four labeled faults, not how a live agent behaves over a long incident. The testbed is a single
 machine running a downscaled synthetic workload; real incident taxonomies are larger, and mapping an
 injected fault type onto a real incident type is not automatic (lesson L4, Supplementary
 Section~S-I). The pinned policy engine is a property of our evaluation, not a defect we investigated

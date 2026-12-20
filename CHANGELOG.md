@@ -61,6 +61,22 @@ per phase, `v1.0.0` at Phase 9.
   files.
 
 ### Paper
+- Manuscript converted to the official IEEE Access template (`ieeeaccess`, 05/13/2026 release; D-113). Author-supplied fields now live in `paper/authors.tex`; `make -C paper check` fails while one is
+  blank, and `make -C paper package` builds the PDF and a flat LaTeX source zip.
+- IEEE Access checklist fixes: 150-250 word abstract without abbreviations, alphabetical index terms,
+  abbreviations defined at first use in the body, AI-use acknowledgment removed until the authors
+  write their own, biographies section, "et al." for the nine-author AIOpsLab reference.
+- The IEEE Access version now carries the current manuscript text ("Beyond Mock Evaluation", 15 pages);
+  it was first built from an older draft. Only formatting, abbreviations, and the abstract length changed.
+- Layout: gate verdicts in typewriter type (the template font has no small caps), seed formula no
+  longer overruns its column, legible heatmap cell values. No reported number changed.
+- Proofread against IEEE's integrity, grammar and "Editing Mathematics" guidance: serial commas, the
+  condition format of the rate-limit equation, and a few ambiguous phrases. The project report, which
+  shares text and tables with the manuscript, is now cited and disclosed in the cover letter.
+- IEEE Editorial Style Manual and Reference Guide: thin spaces in numbers of five or more digits and
+  no separator in four-digit ones (in the artifact generator), normal spaces before units, IEEE forms
+  for arXiv, website, article-number and conference-talk references, journal months, and the
+  published version of AgentDojo.
 - Reviewer minor points m1–m3, m5–m17, m19: abstract wording, IEEE keywords, freshness and
   manual-intervention definitions, control-tick and storage notes, Holm family size, provenance
   deviation field, table captions/units, layer mapping, American spelling, lesson labels, and

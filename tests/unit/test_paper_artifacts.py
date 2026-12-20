@@ -94,7 +94,8 @@ class TestFormatting:
         assert pt.fnum(x) == out
 
     def test_fnum_thousands_and_nan(self):
-        assert pt.fnum(12345.0) == "12{,}345"
+        assert pt.fnum(12345.0) == r"12\,345"
+        assert pt.fnum(1223.0) == "1223"  # IEEE: four-digit numbers are not grouped
         assert pt.fnum(float("nan")) == "--"
 
     def test_fp(self):
