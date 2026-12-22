@@ -50,9 +50,9 @@ Reviewers to exclude (optional): [names and reasons].
 
 Sincerely,
 
-[Corresponding author's name], [ORCID]
-[Department, institution, city, country]
-[Email, telephone]
+Keerthika T (corresponding author), [ORCID]
+[Department], Amrita Vishwa Vidyapeetham, Coimbatore, India
+t_keerthika@cb.amrita.edu, [telephone]
 
 ---
 

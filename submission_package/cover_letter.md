@@ -48,5 +48,5 @@ competing-interest statements, or "The authors declare no competing interests."]
 Suggested reviewers (optional): [names, affiliations, emails, and why each is suitable].
 
 Sincerely,
-[Corresponding author's name], [ORCID]
-[Affiliation, address, email]
+Keerthika T (corresponding author), [ORCID]
+[Department], Amrita Vishwa Vidyapeetham, Coimbatore, India; t_keerthika@cb.amrita.edu
