@@ -51,7 +51,7 @@ Reviewers to exclude (optional): [names and reasons].
 Sincerely,
 
 Keerthika T (corresponding author), [ORCID]
-[Department], Amrita Vishwa Vidyapeetham, Coimbatore, India
+Amrita School of Artificial Intelligence, Amrita Vishwa Vidyapeetham, Coimbatore 641112, India
 t_keerthika@cb.amrita.edu, [telephone]
 
 ---
